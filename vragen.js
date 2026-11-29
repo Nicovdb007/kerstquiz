@@ -1,0 +1,211 @@
+/* =====================================================================
+   KERSTQUIZ 2026 · LES ARCS  —  alle vragen staan in dit bestand
+   ---------------------------------------------------------------------
+   Soorten vragen (type):
+     titel     : tussenscherm (rondetitel), geen antwoorden
+     open      : vrij tekstantwoord. 'antwoord' + eventueel 'ook' (andere
+                 goede schrijfwijzen) of 'bevat' (woord dat erin moet staan).
+                 Kleine tikfouten worden automatisch goedgekeurd.
+     meer      : meerdere invulvakken (bv. 5 logo's). 'antwoorden' = lijst,
+                 per vak een lijst goede schrijfwijzen. 1 punt per vak.
+     keuze     : meerkeuze. 'opties' + 'juist' (0 = eerste optie).
+     getal     : schatvraag. Wie het dichtst zit krijgt 'punten' (standaard 2),
+                 de tweede dichtste 1 punt.
+     volgorde  : rangschikken. 'items' in de JUISTE volgorde; de spelers
+                 krijgen ze door elkaar. 1 punt per juiste plaats.
+     slot      : eindstand met podium
+
+   Foto toevoegen: zet het bestand in de map 'fotos' en vul 'foto' in.
+   'todo: true' = nog in te vullen door de quizmaster (je ziet een waarschuwing
+   in het quizmasterpaneel tot je het weghaalt).
+   Als quizmaster kun je achteraf altijd punten bijgeven of aftrekken.
+   ===================================================================== */
+
+window.QUIZ = {
+  titel: "Kerstquiz 2026",
+  ondertitel: "Les Arcs",
+  vragen: [
+
+    /* ---------- TUSSENDOORVRAAG 1 ---------- */
+    { id: "t1", type: "open", label: "Tussendoorvraag 1", todo: true,
+      vraag: "Van welk merk is de skijas van de persoon links op de foto?",
+      foto: "fotos/tussendoor1.jpg", antwoord: "" },
+
+    /* ---------- RONDE 1 ---------- */
+    { id: "r1", type: "titel", titel: "Ronde 1", sub: "5 vragen en 1 rode draad" },
+    { id: "r1q1", type: "open",
+      vraag: "We zoeken een Duitse ingenieur. In 1893 kreeg hij een patent op een motor zonder bougie, die vandaag nog altijd zijn naam draagt.",
+      antwoord: "Rudolf Diesel", ook: ["Diesel", "Rudolph Diesel"] },
+    { id: "r1q2", type: "open",
+      vraag: "Hij is de Romeinse god van de liefde, meestal afgebeeld als een gevleugeld jongetje met pijl en boog. Bij de Grieken heette hij Eros.",
+      antwoord: "Cupido", ook: ["Cupid", "Amor"] },
+    { id: "r1q3", type: "open",
+      vraag: "Een hemellichaam van ijs en stof dat dicht bij de zon een lange, lichtende staart krijgt. De bekendste, Halley, komt ongeveer om de 76 jaar langs.",
+      antwoord: "Komeet", ook: ["Comet", "Komeet Halley", "Kometen"] },
+    { id: "r1q4", type: "open",
+      vraag: "Vul de titel aan van deze hit van Elton John uit 1971: 'Tiny …'",
+      antwoord: "Dancer", ook: ["Tiny Dancer"] },
+    { id: "r1q5", type: "open",
+      vraag: "Wat hoor je enkele seconden nadat je een bliksemschicht hebt gezien?",
+      antwoord: "Donder", ook: ["De donder", "Thunder", "Gedonder"] },
+    { id: "r1rd", type: "open", label: "Ronde 1 · rode draad", punten: 2,
+      vraag: "Wat is de rode draad in de vorige 5 antwoorden?",
+      antwoord: "Rendieren van de Kerstman", bevat: ["rendier"],
+      uitleg: "Rudolph, Cupid, Comet, Dancer en Donder trekken de slee van de Kerstman." },
+
+    /* ---------- TUSSENDOORVRAAG 2 ---------- */
+    { id: "t2", type: "open", label: "Tussendoorvraag 2", todo: true,
+      vraag: "In welke winkel werd deze foto genomen?",
+      foto: "fotos/tussendoor2.jpg", antwoord: "" },
+
+    /* ---------- RONDE 2 ---------- */
+    { id: "r2", type: "titel", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
+    { id: "r2q1", type: "open",
+      vraag: "Hoeveel meter lopen de vier atleten van een 4×400 meter-aflossing samen?",
+      antwoord: "1600" },
+    { id: "r2q2", type: "open",
+      vraag: "Hoeveel seconden duurt een half uur?",
+      antwoord: "1800" },
+    { id: "r2q3", type: "open",
+      vraag: "In welk jaar werd het allereerste wereldkampioenschap Formule 1 verreden?",
+      antwoord: "1950" },
+    { id: "r2q4", type: "open",
+      vraag: "In welk jaar zou de 'millenniumbug' computers de datum verkeerd laten lezen?",
+      antwoord: "2000" },
+    { id: "r2q5", type: "open",
+      vraag: "In welk Frans stadje in de Tarentaise stoppen de skitreinen (TGV en Eurostar)? Van daaruit brengt een kabeltrein je in 7 minuten naar de pistes.",
+      antwoord: "Bourg-Saint-Maurice", ook: ["Bourg Saint Maurice", "Bourg St Maurice", "Bourg-St-Maurice"] },
+    { id: "r2rd", type: "open", label: "Ronde 2 · rode draad", punten: 2,
+      vraag: "Wat is de rode draad in de vorige 5 antwoorden?",
+      antwoord: "Les Arcs", bevat: ["arc"],
+      uitleg: "Arc 1600, Arc 1800, Arc 1950, Arc 2000 en Bourg-Saint-Maurice: allemaal Les Arcs." },
+
+    /* ---------- TUSSENDOORVRAAG 3 ---------- */
+    { id: "t3", type: "open", label: "Tussendoorvraag 3", todo: true,
+      vraag: "Wie is de loper rechts op de foto?",
+      foto: "fotos/tussendoor3.jpg", antwoord: "" },
+
+    /* ---------- RONDE 3 ---------- */
+    { id: "r3", type: "titel", titel: "Ronde 3", sub: "2026 in het nieuws · meerkeuze" },
+    { id: "r3q1", type: "keuze",
+      vraag: "Welk land werd in juli 2026 wereldkampioen voetbal?",
+      opties: ["Argentinië", "Spanje", "Frankrijk", "Engeland"], juist: 1,
+      uitleg: "1-0 na verlengingen tegen Argentinië, met een goal van Ferran Torres." },
+    { id: "r3q2", type: "keuze",
+      vraag: "Welk land won in mei 2026 het Eurovisiesongfestival in Wenen?",
+      opties: ["Israël", "Oostenrijk", "Bulgarije", "Zweden"], juist: 2,
+      uitleg: "Dara met 'Bangaranga': de allereerste overwinning voor Bulgarije." },
+    { id: "r3q3", type: "keuze",
+      vraag: "In welke stad vertrok de Tour de France van 2026?",
+      opties: ["Barcelona", "Lille", "Kopenhagen", "Firenze"], juist: 0 },
+    { id: "r3q4", type: "keuze",
+      vraag: "Tadej Pogačar won in 2026 zijn vijfde Tour. Wie werd tweede?",
+      opties: ["Jonas Vingegaard", "Remco Evenepoel", "Isaac Del Toro", "Mathieu van der Poel"], juist: 1,
+      uitleg: "Evenepoel op 6'26\", Del Toro werd derde." },
+    { id: "r3q5", type: "keuze",
+      vraag: "Hoeveel gouden medailles won de Noorse langlaufer Johannes Høsflot Klæbo op de Winterspelen van Milaan-Cortina?",
+      opties: ["3", "4", "5", "6"], juist: 3 },
+    { id: "r3q6", type: "keuze",
+      vraag: "Waar vinden de volgende Olympische Winterspelen plaats, in 2030?",
+      opties: ["Zwitserland", "De Franse Alpen", "Zweden", "Oostenrijk"], juist: 1 },
+
+    /* ---------- TUSSENDOORVRAAG 4 ---------- */
+    { id: "t4", type: "open", label: "Tussendoorvraag 4", todo: true,
+      vraag: "Op welke iconische beklimming werd deze foto genomen?",
+      foto: "fotos/tussendoor4.jpg", antwoord: "" },
+
+    /* ---------- RONDE 4 ---------- */
+    { id: "r4", type: "titel", titel: "Ronde 4", sub: "Wie zie je hier?" },
+    { id: "r4q1", type: "meer", todo: true,
+      vraag: "Geef de namen van de 5 personen op de foto's.",
+      foto: "fotos/ronde4.jpg",
+      vakken: ["1", "2", "3", "4", "5"],
+      antwoorden: [[""], [""], [""], [""], [""]] },
+
+    /* ---------- RONDE 5 ---------- */
+    { id: "r5", type: "titel", titel: "Ronde 5", sub: "Logo's herkennen" },
+    { id: "r5q1", type: "meer", todo: true,
+      vraag: "Van welke merken zie je hier 5 logo's?",
+      foto: "fotos/ronde5.jpg",
+      vakken: ["1", "2", "3", "4", "5"],
+      antwoorden: [[""], [""], [""], [""], [""]] },
+
+    /* ---------- TUSSENDOORVRAAG 5 ---------- */
+    { id: "t5", type: "open", label: "Tussendoorvraag 5", todo: true,
+      vraag: "Op welk marktplein werd deze foto genomen?",
+      foto: "fotos/tussendoor5.jpg", antwoord: "" },
+
+    /* ---------- RONDE 6 ---------- */
+    { id: "r6", type: "titel", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
+    { id: "r6q1", type: "getal", eenheid: "meter",
+      vraag: "Hoe hoog is de Aiguille Rouge, het hoogste punt van Les Arcs?",
+      antwoord: 3226 },
+    { id: "r6q2", type: "getal", eenheid: "km",
+      vraag: "Hoeveel kilometer piste telt Paradiski (Les Arcs, Peisey-Vallandry en La Plagne samen)?",
+      antwoord: 425 },
+    { id: "r6q3", type: "getal", eenheid: "",
+      vraag: "In welk jaar opende Arc 1600, het eerste dorp van Les Arcs?",
+      antwoord: 1968, uitleg: "Met Kerstmis 1968." },
+    { id: "r6q4", type: "getal", eenheid: "meter",
+      vraag: "Hoe lang is de Vanoise Express, de dubbeldekkerkabelbaan tussen Les Arcs en La Plagne?",
+      antwoord: 1824, uitleg: "De overtocht duurt ongeveer 4 minuten." },
+    { id: "r6q5", type: "getal", eenheid: "cadeaus",
+      vraag: "Je zingt 'The Twelve Days of Christmas' helemaal uit. Hoeveel cadeaus heb je dan in totaal gekregen?",
+      antwoord: 364, uitleg: "Elke dag komen alle vorige cadeaus opnieuw: 1 + 3 + 6 + … + 78 = 364." },
+
+    /* ---------- TUSSENDOORVRAAG 6 ---------- */
+    { id: "t6", type: "open", label: "Tussendoorvraag 6", todo: true,
+      vraag: "Waar werd deze iconische foto genomen?",
+      foto: "fotos/tussendoor6.jpg", antwoord: "" },
+
+    /* ---------- RONDE 7 ---------- */
+    { id: "r7", type: "titel", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
+    { id: "r7q1", type: "volgorde",
+      vraag: "Zet deze bergen van hoog naar laag.",
+      items: ["Mont Blanc", "Matterhorn", "Eiger", "Aiguille Rouge", "Zugspitze"],
+      uitleg: "Mont Blanc ± 4805 m · Matterhorn 4478 m · Eiger 3967 m · Aiguille Rouge 3226 m · Zugspitze 2962 m" },
+    { id: "r7q2", type: "volgorde",
+      vraag: "Zet deze kersthits in de volgorde waarin ze uitkwamen, van oud naar nieuw.",
+      items: ["White Christmas (Bing Crosby)", "Jingle Bell Rock (Bobby Helms)", "Feliz Navidad (José Feliciano)", "Last Christmas (Wham!)", "All I Want for Christmas Is You (Mariah Carey)"],
+      uitleg: "1942 · 1957 · 1970 · 1984 · 1994" },
+
+    /* ---------- TUSSENDOORVRAAG 7 ---------- */
+    { id: "t7", type: "open", label: "Tussendoorvraag 7", todo: true,
+      vraag: "Op welk eiland werd deze foto genomen?",
+      foto: "fotos/tussendoor7.jpg", antwoord: "" },
+
+    /* ---------- RONDE 8 ---------- */
+    { id: "r8", type: "titel", titel: "Ronde 8", sub: "Kerst rond de wereld" },
+    { id: "r8q1", type: "keuze",
+      vraag: "In welk land eten veel gezinnen met Kerstmis traditioneel bij KFC?",
+      opties: ["Japan", "Zuid-Korea", "Verenigde Staten", "Australië"], juist: 0 },
+    { id: "r8q2", type: "keuze",
+      vraag: "Wat is een 'bûche de Noël'?",
+      opties: ["Een kerstklok", "Een cake in de vorm van een boomstam", "Glühwein met cognac", "Een kerstsok"], juist: 1 },
+    { id: "r8q3", type: "keuze",
+      vraag: "In Catalonië 'poept' een houten blok met Kerstmis cadeautjes uit. Hoe heet hij?",
+      opties: ["Krampus", "Olentzero", "Caga Tió", "Befana"], juist: 2 },
+    { id: "r8q4", type: "keuze",
+      vraag: "Hoeveel rendieren trekken de slee van de Kerstman, Rudolph niet meegerekend?",
+      opties: ["6", "8", "9", "12"], juist: 1 },
+    { id: "r8q5", type: "keuze",
+      vraag: "In welk land komt Joulupukki op kerstavond aanbellen met cadeaus?",
+      opties: ["Zweden", "Noorwegen", "Finland", "IJsland"], juist: 2 },
+
+    /* ---------- TUSSENDOORVRAAG 8 ---------- */
+    { id: "t8", type: "open", label: "Tussendoorvraag 8", todo: true,
+      vraag: "In welke dansgelegenheid werd deze foto genomen?",
+      foto: "fotos/tussendoor8.jpg", antwoord: "" },
+
+    /* ---------- RONDE 9 ---------- */
+    { id: "r9", type: "titel", titel: "Ronde 9", sub: "5 iconische foto's" },
+    { id: "r9q1", type: "open", todo: true, vraag: "Naar welke artiest verwijst deze iconische foto?", foto: "fotos/ronde9-1.jpg", antwoord: "" },
+    { id: "r9q2", type: "open", todo: true, vraag: "Aan welk iconisch hotel werd deze foto genomen?", foto: "fotos/ronde9-2.jpg", antwoord: "" },
+    { id: "r9q3", type: "open", todo: true, vraag: "In welke stad werd deze foto genomen?", foto: "fotos/ronde9-3.jpg", antwoord: "" },
+    { id: "r9q4", type: "open", todo: true, vraag: "In welk skigebied werd deze foto genomen?", foto: "fotos/ronde9-4.jpg", antwoord: "" },
+    { id: "r9q5", type: "open", todo: true, vraag: "In welke badplaats werd deze foto genomen?", foto: "fotos/ronde9-5.jpg", antwoord: "" },
+
+    /* ---------- EINDSTAND ---------- */
+    { id: "slot", type: "slot", titel: "De resultaten" }
+  ]
+};

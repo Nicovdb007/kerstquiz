@@ -1,0 +1,97 @@
+# Kerstquiz 2026 · Les Arcs
+
+Een quiz die je op de tv toont en waarop de spelers met hun gsm antwoorden, met een live scorebord.
+
+## De drie schermen
+
+| Adres | Wie | Wat |
+|---|---|---|
+| `https://JOUWNAAM.github.io/kerstquiz/` | spelers | QR-code scannen, naam typen, antwoorden |
+| `…/kerstquiz/#scherm` | tv / laptop aan de tv | vragen, foto's, antwoorden, stand, podium |
+| `…/kerstquiz/#host` | jij (gsm of laptop) | bediening, pincode **2026** (aan te passen in `config.js`) |
+
+## Eerst proberen zonder iets te installeren (testmodus)
+
+Pak de zip uit en open de map met een lokale webserver (bv. de extensie *Live Server* in VS Code),
+of zet ze meteen op GitHub (stap 2). Zolang `config.js` geen Firebase-gegevens heeft, draait alles in
+**testmodus**: open in dezelfde browser drie tabbladen (`#host`, `#scherm` en het gewone adres
+als speler) en speel een vraag of twee. De tabbladen praten met elkaar, andere toestellen nog niet.
+
+## Stap 1 · Firebase-databank aanmaken (± 10 min, gratis)
+
+1. Ga naar https://console.firebase.google.com en log in met een Google-account.
+2. **Project toevoegen** → naam bv. `kerstquiz` → Google Analytics mag uit → *Project maken*.
+3. Links in het menu: **Build → Realtime Database** → *Database maken*.
+   Locatie: **Belgium (europe-west1)**. Kies *Starten in testmodus* → *Inschakelen*.
+4. Tabblad **Regels**: vervang alles door het blok hieronder en klik *Publiceren*.
+   ```json
+   {
+     "rules": {
+       "games": { ".read": true, ".write": true }
+     }
+   }
+   ```
+   (Zo kan alleen het quizgedeelte gelezen en geschreven worden. Na de quiz kun je `.write` op `false` zetten.)
+5. Klik op het tandwiel naast *Projectoverzicht* → **Projectinstellingen** → onderaan *Jouw apps* →
+   het **web-icoon `</>`** → bijnaam `kerstquiz` → *App registreren* (Hosting niet aanvinken).
+6. Je krijgt een blok `const firebaseConfig = { … }`. Kopieer wat tussen de accolades staat
+   naar `config.js`, op de plaats van `FIREBASE: null`:
+   ```js
+   FIREBASE: {
+     apiKey: "…",
+     authDomain: "…",
+     databaseURL: "https://…europe-west1.firebasedatabase.app",
+     projectId: "…",
+     appId: "…"
+   },
+   ```
+   Staat `databaseURL` er niet bij? Kopieer dan de link bovenaan in het tabblad *Data* van je Realtime Database.
+
+## Stap 2 · Online zetten op GitHub Pages
+
+Net zoals bij avondpartij.github.io:
+
+1. Maak op GitHub een nieuwe repository, bv. `kerstquiz` (public).
+2. *Add file → Upload files*: sleep alle bestanden en de map `fotos` erin → *Commit*.
+3. *Settings → Pages* → Source: *Deploy from a branch* → branch `main`, map `/ (root)` → *Save*.
+4. Na een minuutje staat de quiz op `https://JOUWNAAM.github.io/kerstquiz/`.
+
+Het grijze label "testmodus" rechtsboven verdwijnt zodra Firebase werkt.
+
+## Stap 3 · Je eigen vragen en foto's
+
+Alles staat in **`vragen.js`**. Elke vraag met `todo: true` wacht nog op jou (het quizmasterpaneel
+toont hoeveel er nog openstaan):
+
+- Zet je foto in de map `fotos` met de naam die bij `foto:` staat (bv. `fotos/tussendoor1.jpg`),
+  of pas de naam aan. Hou foto's onder ± 1 MB (bv. 1600 px breed), dan laden ze snel op de gsm's.
+- Vul `antwoord:` in, en eventueel `ook: ["andere schrijfwijze"]`. Kleine tikfouten worden automatisch goedgekeurd.
+- Bij ronde 4 en 5 (5 personen / 5 logo's): vul `antwoorden: [["naam 1"], ["naam 2"], …]` in.
+- Haal daarna `todo: true` weg.
+
+Een vraag toevoegen = een blok kopiëren en een nieuwe, unieke `id` geven.
+Een vraag schrappen = het blok verwijderen.
+
+## Tijdens de quiz
+
+1. Laptop aan de tv: open `#scherm` en zet het scherm op volledig scherm (F11). De QR-code staat in beeld.
+2. Jij opent `#host` op je gsm. Wacht tot iedereen in de wachtkamer staat.
+3. Per vraag: **Volgende ▶** → spelers antwoorden (je ziet live wie al antwoordde) →
+   eventueel een timer → **Toon antwoord**. Pas dan tellen de punten.
+4. Open vragen worden automatisch nagekeken. Klopt iets niet (bv. "Rudi Diesel" verdient toch een punt)?
+   Gebruik **+** en **−** naast de speler. ↺ zet het terug op automatisch.
+5. **Toon stand** toont de tussenstand op de tv; nog eens klikken om terug te gaan.
+6. Laatste item = **Eindstand**: klik *Volgende plaats onthullen* en de stand verschijnt van de laatste
+   tot de winnaar op het podium.
+
+Herlaadt een gsm of valt hij uit? Gewoon opnieuw openen: de speler blijft herkend.
+Na een testronde: **Spel resetten** in het quizmasterpaneel wist spelers, antwoorden en punten.
+
+## Puntentelling
+
+| Soort | Punten |
+|---|---|
+| Open vraag / meerkeuze | 1 (rode draad: 2) |
+| Meerdere vakken (5 logo's …) | 1 per juist vak |
+| Schatvraag | 2 voor wie het dichtst zit, 1 voor de tweede (bij gelijke afstand: allebei) |
+| Rangschikken | 1 per juiste plaats |
