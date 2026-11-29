@@ -24,6 +24,8 @@
 window.QUIZ = {
   titel: "Kerstquiz 2026",
   ondertitel: "Les Arcs",
+  sfeerfoto: "",   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+                   // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
 
     /* ---------- TUSSENDOORVRAAG 1 ---------- */

@@ -177,10 +177,11 @@ setInterval(() => view && view.tick && view.tick(), 250);
 /* ================= decor ================= */
 function decor() {
   const f = document.createElement("div"); f.className = "flakes";
-  f.innerHTML = Array.from({ length: 40 }, () => { const s = 3 + Math.random() * 5; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${8 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s"></i>`; }).join("");
+  f.innerHTML = Array.from({ length: 34 }, () => { const s = 3 + Math.random() * 4; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${8 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s"></i>`; }).join("");
   document.body.prepend(f);
   const m = document.createElement("div"); m.className = "mount";
-  m.innerHTML = `<svg viewBox="0 0 1600 260" preserveAspectRatio="none" width="100%" height="100%"><path d="M0 260V170l140-90 90 50 170-120 120 90 80-40 200 140 150-110 130 70 160-120 190 130 170-60v160z" fill="#0a2f23"/><path d="M400 10l-60 45 30-5 30 20 25-25 40 12zM1110 50l-50 38 28-4 22 16 22-20 30 8z" fill="#f6f8f5" opacity=".9"/><path d="M0 260v-40l180-50 160 40 220-70 200 80 170-50 230 60 190-40 250 50v20z" fill="#08261c"/></svg>`;
+  const rays = Array.from({ length: 19 }, (_, i) => { const a = Math.PI * (i / 18); return `<line x1="800" y1="300" x2="${800 - Math.cos(a) * 900}" y2="${300 - Math.sin(a) * 420}"/>`; }).join("");
+  m.innerHTML = `<svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#a8782a"/><stop offset=".35" stop-color="#f3dc9a"/><stop offset=".6" stop-color="#c99a3b"/><stop offset="1" stop-color="#b48632"/></linearGradient><radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#d9b45a" stop-opacity=".22"/><stop offset="1" stop-color="#d9b45a" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="300" fill="url(#glow)"/><g stroke="url(#gg)" stroke-width="1" opacity=".22">${rays}</g><path d="M0 300V230l150-80 90 45 170-115 120 85 85-40 185 120 150-100 130 65 160-110 190 120 170-55v165z" fill="#0b0810" stroke="url(#gg)" stroke-width="2"/><path d="M410 80l-34 26M410 80l30 22M1080 120l-30 22M1080 120l28 20" stroke="#f3dc9a" stroke-width="2" opacity=".8"/><path d="M0 300v-35l180-45 160 35 220-60 200 70 170-45 230 55 190-35 250 45v15z" fill="#07050a" stroke="url(#gg)" stroke-width="1" opacity=".9"/></svg>`;
   document.body.prepend(m);
 }
 
@@ -194,10 +195,16 @@ const Screen = {
     const key = [s.idx, s.phase, s.board, s.reveal, it.type === "slot" || s.board || s.phase === "reveal" ? JSON.stringify(totals().map(t => t.score)) : "", it.type === "lobby" ? players().length : "", s.phase === "reveal" ? JSON.stringify(S.override?.[it.id] || {}) + JSON.stringify(ans) : ""].join("|");
     const badge = $("#badge");
     badge.classList.toggle("hide", !isQ(it)); badge.textContent = it._label || "";
-    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); }
+    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); }
     this.footer(it, s, ans);
   },
   tick() { const t = $("#tmr"); if (!t) return; const l = timeLeft(); t.textContent = l === null ? "" : l > 0 ? l : "Tijd!"; t.classList.toggle("low", l !== null && l <= 10); },
+  hero(it, s) {
+    const h = $("#hero"); if (!h) return;
+    const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.foto || QUIZ.sfeerfoto || "") : "";
+    if (!src) { h.classList.remove("on"); return; }
+    const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${src.replace(/"/g, "")}")`; h.classList.add("on"); }; img.onerror = () => h.classList.remove("on"); img.src = src;
+  },
   footer(it, s, ans) {
     const n = Object.keys(ans).length, tot = players().length;
     $("#foot").innerHTML = isQ(it) && !s.board ? `<div>${s.phase === "open" ? `${n} van ${tot} hebben geantwoord` : s.phase === "closed" ? "Antwoorden gesloten" : ""}</div><div class="timer" id="tmr"></div>` : `<div></div><div></div>`;
@@ -206,17 +213,17 @@ const Screen = {
   qr() {
     const box = $("#qr"); if (!box) return;
     const url = location.href.split("#")[0];
-    if (window.QRCode) { box.innerHTML = ""; new QRCode(box, { text: url, width: 320, height: 320, colorDark: "#0d3b2c", colorLight: "#ffffff" }); }
+    if (window.QRCode) { box.innerHTML = ""; new QRCode(box, { text: url, width: 320, height: 320, colorDark: "#17111c", colorLight: "#ffffff" }); }
   },
   stage(it, s, ans) {
     if (s.board) return this.board(false);
     if (it.type === "lobby") {
       const ps = players();
       return `<div class="lobby"><div class="qrbox"><div id="qr"></div><div>Scan en doe mee</div><div class="url">${esc(location.href.split("#")[0])}</div></div>
-      <div><h1 style="font-size:clamp(44px,6vw,110px)">${esc(QUIZ.titel)}</h1><p style="font-size:clamp(20px,2.4vw,40px);margin:1vh 0 3vh">${esc(QUIZ.ondertitel)} · ${ps.length} ${ps.length === 1 ? "speler" : "spelers"} klaar</p>
+      <div><h1 style="font-size:clamp(44px,6vw,110px);font-style:italic">${esc(QUIZ.titel)}</h1><p style="font-size:clamp(20px,2.4vw,40px);margin:1vh 0 3vh">${esc(QUIZ.ondertitel)} · ${ps.length} ${ps.length === 1 ? "speler" : "spelers"} klaar</p>
       <div class="chips">${ps.map(p => `<span class="chip ok">${esc(p.name)}</span>`).join("")}</div></div></div>`;
     }
-    if (it.type === "titel") return `<div class="titleslide"><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p></div>`;
+    if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
     const img = it.foto ? `<div>${imgTag(it.foto, "qimg")}</div>` : "";
@@ -237,7 +244,7 @@ const Screen = {
         extra = near.length ? `<div class="ex">Dichtst: ${near.map(x => `${esc(x.n)} (${esc(x.v)})`).join(" · ")}</div>` : "";
       }
       reveal = it.type === "volgorde"
-        ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#e9efeb"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
+        ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
         : `<div class="answer"><div class="lbl">Antwoord</div><div class="val">${esc(answerText(it))}</div>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
       if (it.type === "keuze") reveal = it.uitleg ? `<div class="answer"><div class="ex">${esc(it.uitleg)}</div></div>` : "";
       reveal += `<div class="chips">${chips}</div>`;
@@ -269,7 +276,7 @@ const Phone = {
   key: "", order: null,
   pidKey: "kq_pid_" + (CFG.SPEL || "kerst2026"),
   pid() { return store.mode === "test" ? ss.get(this.pidKey) : (ls.get(this.pidKey) || ss.get(this.pidKey)); },
-  init() { document.body.style.background = "var(--pine)"; app.innerHTML = `<div class="phone" id="ph"></div>`; },
+  init() { app.innerHTML = `<div class="phone" id="ph"></div>`; },
   update() {
     const pid = this.pid();
     if (!pid || !(S.players || {})[pid]) return this.join();
@@ -301,7 +308,7 @@ const Phone = {
     });
   },
   body(it, s, pid, mine) {
-    if (it.type === "lobby") return `<div class="card"><div class="big">🎄</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
+    if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
     const head = `<div class="lab">${esc(it._label)}</div><div class="pq">${esc(it.vraag)}</div>${it.foto ? imgTag(it.foto, "") : ""}`;
@@ -348,7 +355,7 @@ const Host = {
     $("#pinf").onsubmit = e => { e.preventDefault(); if ($("#pin").value === String(CFG.PIN)) { ss.set("kq_host", "ok"); this.panel(); this.update(); } else $("#perr").classList.remove("hide"); };
   },
   panel() {
-    document.body.style.background = "#dfe8e3";
+    document.body.style.background = "#efe8dc";
     app.innerHTML = `<div class="host" id="hp"></div><div class="dock" id="dock"></div><div id="modal"></div>`;
   },
   go(idx) { idx = Math.max(0, Math.min(FULL.length - 1, idx)); store.set(`${G}/state`, { idx, phase: "open", board: false, timerEnd: null, reveal: 0 }); },
