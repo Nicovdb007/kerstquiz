@@ -61,7 +61,7 @@ function makeStore() {
 const store = makeStore();
 
 /* ================= hulpfuncties quiz ================= */
-const isQ = it => !["titel", "slot", "lobby"].includes(it.type);
+const isQ = it => !["titel", "slot", "lobby", "collage"].includes(it.type);
 const FULL = [{ id: "lobby", type: "lobby" }, ...ITEMS];
 // labels: "Ronde 3 · vraag 2"
 (() => {
@@ -223,6 +223,10 @@ const Screen = {
       <div><h1 style="font-size:clamp(44px,6vw,110px);font-style:italic">${esc(QUIZ.titel)}</h1><p style="font-size:clamp(20px,2.4vw,40px);margin:1vh 0 3vh">${esc(QUIZ.ondertitel)} · ${ps.length} ${ps.length === 1 ? "speler" : "spelers"} klaar</p>
       <div class="chips">${ps.map(p => `<span class="chip ok">${esc(p.name)}</span>`).join("")}</div></div></div>`;
     }
+    if (it.type === "collage") {
+      const fs = (it.fotos || []).slice(0, 4);
+      return `<div class="collage"><div class="ctext"><div class="deco">✦</div><h1>${esc(it.titel || "")}</h1><p>${esc(it.sub || "")}</p></div><div class="cgrid n${fs.length}">${fs.map((f, i) => `<figure style="--i:${i}"><img src="${esc(f)}" alt=""></figure>`).join("")}</div></div>`;
+    }
     if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
@@ -309,6 +313,7 @@ const Phone = {
   },
   body(it, s, pid, mine) {
     if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
+    if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
     const head = `<div class="lab">${esc(it._label)}</div><div class="pq">${esc(it.vraag)}</div>${it.foto ? imgTag(it.foto, "") : ""}`;
@@ -380,8 +385,8 @@ const Host = {
       <div class="muted" style="font-size:14px">Punten tellen pas mee als je het antwoord toont. Rood = door jou aangepast.</div></div>`;
     } else if (it.type === "lobby") {
       qcard = `<div class="hcard"><b>Wachtkamer</b><div>Zet <b>#scherm</b> op de tv. Spelers scannen de QR-code.</div><div class="chips">${ps.map(p => `<span class="chip ok" style="color:#fff">${esc(p.name)} <button data-k="${p.id}" style="min-height:28px;padding:0 8px;margin-left:6px;border-radius:99px">×</button></span>`).join("") || `<span class="muted">Nog niemand.</span>`}</div></div>`;
-    } else if (it.type === "titel") {
-      qcard = `<div class="hcard"><b>${esc(it.titel)}</b><div>${esc(it.sub || "")}</div></div>`;
+    } else if (it.type === "titel" || it.type === "collage") {
+      qcard = `<div class="hcard"><b>${it.type === "collage" ? "Openingscollage: " : ""}${esc(it.titel)}</b><div>${esc(it.sub || "")}</div></div>`;
     } else if (it.type === "slot") {
       const n = tot.length;
       qcard = `<div class="hcard"><b>Eindstand onthullen</b><div>${s.reveal || 0} van ${n} onthuld (van laatste naar eerste).</div><div class="hrow"><button class="go" id="rev" ${(s.reveal || 0) >= n ? "disabled" : ""}>Volgende plaats onthullen</button><button id="revb">Eén terug</button></div></div>`;
@@ -389,7 +394,7 @@ const Host = {
     $("#hp").innerHTML = `
       <div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(QUIZ.titel)} · quizmaster</b><span class="muted">${store.mode === "test" ? "testmodus" : "live"} · ${ps.length} spelers</span></div>
       ${todo ? `<div class="todo">${todo} vragen hebben nog een foto en/of antwoord nodig.</div>` : ""}
-      <select id="jump">${FULL.map((x, i) => `<option value="${i}" ${i === s.idx ? "selected" : ""}>${i}. ${esc(x.type === "lobby" ? "Wachtkamer" : x.type === "titel" ? "— " + x.titel + " —" : x.type === "slot" ? "Eindstand" : x._label)}${x.todo ? " ⚠" : ""}${S.revealed?.[x.id] ? " ✓" : ""}</option>`).join("")}</select></div>
+      <select id="jump">${FULL.map((x, i) => `<option value="${i}" ${i === s.idx ? "selected" : ""}>${i}. ${esc(x.type === "lobby" ? "Wachtkamer" : x.type === "titel" ? "— " + x.titel + " —" : x.type === "collage" ? "✦ " + x.titel : x.type === "slot" ? "Eindstand" : x._label)}${x.todo ? " ⚠" : ""}${S.revealed?.[x.id] ? " ✓" : ""}</option>`).join("")}</select></div>
       ${qcard}
       <div class="hcard"><b>Stand</b>${tot.map((p, i) => `<div class="hrow" style="justify-content:space-between"><span>${rankOf(tot, i)}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join("") || `<span class="muted">—</span>`}
       <div class="hrow"><button id="reset">Spel resetten</button><a href="#scherm" target="_blank" style="font-weight:800;color:var(--pine)">Tv-scherm openen ↗</a><a href="#spel" target="_blank" style="font-weight:800;color:var(--pine)">Spelerscherm ↗</a></div></div>`;

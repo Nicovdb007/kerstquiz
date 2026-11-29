@@ -13,6 +13,7 @@
                  de tweede dichtste 1 punt.
      volgorde  : rangschikken. 'items' in de JUISTE volgorde; de spelers
                  krijgen ze door elkaar. 1 punt per juiste plaats.
+     collage   : openingsscherm met 2 tot 4 foto's ('fotos'), geen antwoorden
      slot      : eindstand met podium
 
    Foto toevoegen: zet het bestand in de map 'fotos' en vul 'foto' in.
@@ -24,9 +25,15 @@
 window.QUIZ = {
   titel: "Kerstquiz 2026",
   ondertitel: "Les Arcs",
-  sfeerfoto: "",   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+  sfeerfoto: "fotos/gala-ski.jpg",   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
+
+    /* ---------- OPENING ---------- */
+    { id: "c1", type: "collage", titel: "De rode loper ligt klaar", sub: "Onze sterren zijn gearriveerd",
+      fotos: ["fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg"] },
+    { id: "c2", type: "collage", titel: "Een jaar vol avontuur", sub: "Van de Everest tot Les Arcs",
+      fotos: ["fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/gala-ski.jpg"] },
 
     /* ---------- TUSSENDOORVRAAG 1 ---------- */
     { id: "t1", type: "open", label: "Tussendoorvraag 1", todo: true,
