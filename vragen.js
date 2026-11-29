@@ -14,6 +14,8 @@
      volgorde  : rangschikken. 'items' in de JUISTE volgorde; de spelers
                  krijgen ze door elkaar. 1 punt per juiste plaats.
      lift      : doe-opdracht: hoofden zo snel mogelijk in de zetellift slepen (snelste wint)
+     intro     : quizmaster voorstellen met vuurwerk ('foto' = hoofd)
+     hockey    : doe-opdracht: hoofden als puck in het doel vegen, langs de keeper (snelste wint)
      collage   : openingsscherm met 2 tot 4 foto's ('fotos'), geen antwoorden
      slot      : eindstand met podium
 
@@ -42,6 +44,10 @@ window.QUIZ = {
             "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
+
+    /* ---------- QUIZMASTER ---------- */
+    { id: "qm", type: "intro", titel: "Nico", sub: "Uw quizmaster voor vanavond", extra: "Kapitein van de Kerstquiz · Les Arcs 2026",
+      foto: "fotos/hoofd-nico.png" },
 
     /* ---------- OPENING ---------- */
     { id: "c1", type: "collage", titel: "De rode loper ligt klaar", sub: "Onze sterren zijn gearriveerd",
@@ -217,6 +223,13 @@ window.QUIZ = {
       vraag: "Zet deze kersthits in de volgorde waarin ze uitkwamen, van oud naar nieuw.",
       items: ["White Christmas (Bing Crosby)", "Jingle Bell Rock (Bobby Helms)", "Feliz Navidad (José Feliciano)", "Last Christmas (Wham!)", "All I Want for Christmas Is You (Mariah Carey)"],
       uitleg: "1942 · 1957 · 1970 · 1984 · 1994" },
+
+    /* ---------- DOE-OPDRACHT 2: IJSHOCKEY ---------- */
+    { id: "hockey1", type: "hockey", label: "Doe-opdracht",
+      vraag: "Schiet de 5 hoofden zo snel mogelijk in het doel! Kapitein Nico staat in de goal…",
+      punten: [3, 2, 1],
+      keeper: "fotos/hoofd-kapitein.png",
+      hoofden: ["fotos/hoofd-kato.png", "fotos/hoofd-3117.png", "fotos/hoofd-ann.png", "fotos/hoofd-dame.png", "fotos/hoofd-elias.png"] },
 
     /* ---------- TUSSENDOORVRAAG 7 ---------- */
     { id: "t7", type: "open", label: "Tussendoorvraag 7", todo: true,

@@ -61,7 +61,7 @@ function makeStore() {
 const store = makeStore();
 
 /* ================= hulpfuncties quiz ================= */
-const isQ = it => !["titel", "slot", "lobby", "collage"].includes(it.type);
+const isQ = it => !["titel", "slot", "lobby", "collage", "intro"].includes(it.type);
 const FULL = [{ id: "lobby", type: "lobby" }, ...ITEMS];
 // labels: "Ronde 3 · vraag 2"
 (() => {
@@ -97,7 +97,7 @@ function matches(input, list, contains) {
   }
   return false;
 }
-const maxPts = it => it.type === "lift" ? ((it.punten || [3])[0]) : it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
+const maxPts = it => it.type === "lift" || it.type === "hockey" ? ((it.punten || [3])[0]) : it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
 // deterministische volgorde-shuffle per vraag (zelfde voor iedereen)
 function shuffled(it) {
   const idx = it.items.map((_, i) => i);
@@ -116,6 +116,7 @@ function autoPts(it, pid, ans) {
     case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc) ? 1 : 0), 0);
     case "keuze": return v === it.juist ? (it.punten || 1) : 0;
     case "volgorde": return Array.isArray(v) ? v.reduce((s, x, i) => s + (x === i ? 1 : 0), 0) : 0;
+    case "hockey":
     case "lift": {
       const ok = x => typeof x === "number" && x > 0;
       if (!ok(v)) return 0;
@@ -156,7 +157,7 @@ function answerText(it) {
     case "keuze": return it.opties[it.juist];
     case "getal": return `${it.antwoord.toLocaleString("nl-BE")} ${it.eenheid || ""}`.trim();
     case "volgorde": return it.items.map((x, i) => `${i + 1}. ${x}`).join("  ·  ");
-    case "lift": return "Zo snel mogelijk!";
+    case "lift": case "hockey": return "Zo snel mogelijk!";
   }
   return "";
 }
@@ -165,7 +166,7 @@ function showAns(it, v) {
   if (it.type === "keuze") return "ABCD"[v] + ". " + (it.opties[v] ?? "");
   if (it.type === "meer") return (v || []).map((x, i) => `${i + 1}. ${x || "–"}`).join("  ");
   if (it.type === "volgorde") return (v || []).map((x, i) => `${i + 1}. ${it.items[x]}`).join("  ");
-  if (it.type === "lift") return typeof v === "number" ? secs(v) : "";
+  if (it.type === "lift" || it.type === "hockey") return typeof v === "number" ? secs(v) : "";
   return String(v);
 }
 const secs = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
@@ -181,6 +182,36 @@ function liftSVG(seats) {
   <path d="M62 228 H538" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/>
   <path d="M90 194 V228 M510 194 V228" stroke="url(#lg)" stroke-width="5"/>
   <text x="300" y="252" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="20" fill="#f3dc9a">Les Arcs</text></svg>`;
+}
+function rinkSVG() {
+  return `<svg viewBox="0 0 300 400" class="rinksvg" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="3" y="3" width="294" height="394" rx="46" fill="#f3f7fb" stroke="#c9a24a" stroke-width="5"/>
+  <path d="M3 200 H297" stroke="#d1344f" stroke-width="5" opacity=".8"/><circle cx="150" cy="200" r="34" fill="none" stroke="#2c5fb8" stroke-width="3" opacity=".7"/>
+  <path d="M3 130 H297 M3 270 H297" stroke="#2c5fb8" stroke-width="5" opacity=".7"/>
+  <path d="M3 30 H297" stroke="#d1344f" stroke-width="2" opacity=".7"/>
+  <path d="M96 30 A54 44 0 0 0 204 30 Z" fill="#9cc2ef" opacity=".6"/>
+  <rect x="102" y="6" width="96" height="24" fill="url(#net)" stroke="#d1344f" stroke-width="4"/>
+  <defs><pattern id="net" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="#9aa4b4" stroke-width=".8"/></pattern></defs>
+  <circle cx="150" cy="340" r="6" fill="#d1344f"/>
+  <text x="150" y="388" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#c9a24a">Les Arcs Ice Arena</text></svg>`;
+}
+function fireworks(cv) {
+  const x = cv.getContext("2d"); let W, H; const P = [], R = [];
+  const fit = () => { W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; }; fit();
+  const cols = ["#f3dc9a", "#ffffff", "#e23d3d", "#d9b45a", "#9cc2ef", "#ff9fc7"];
+  const launch = () => R.push({ x: W * (.15 + Math.random() * .7), y: H, vx: (Math.random() - .5) * 2, vy: -(H / 75) * (.8 + Math.random() * .35), c: cols[Math.random() * cols.length | 0] });
+  let last = 0;
+  const step = t => {
+    if (!cv.isConnected) return;
+    if (cv.width !== cv.clientWidth) fit();
+    x.globalCompositeOperation = "destination-out"; x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+    if (t - last > 420 + Math.random() * 500) { launch(); if (Math.random() < .4) launch(); last = t; }
+    for (let i = R.length - 1; i >= 0; i--) { const r = R[i]; r.x += r.vx; r.y += r.vy; r.vy += H / 4200; x.fillStyle = "#fff6d8"; x.fillRect(r.x, r.y, 2.5, 6);
+      if (r.vy >= -1) { R.splice(i, 1); const n = 70 + Math.random() * 50 | 0, sp = H / 260 * (.7 + Math.random() * .6); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); P.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: Math.random() < .25 ? "#fff" : r.c }); } } }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy = p.vy * .985 + H / 9000; p.l -= .011; if (p.l <= 0) { P.splice(i, 1); continue; } x.globalAlpha = p.l; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 1.8, 0, 6.283); x.fill(); }
+    x.globalAlpha = 1; requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 function timeLeft() { const t = st().timerEnd; return t ? Math.max(0, Math.ceil((t - Date.now()) / 1000)) : null; }
 
@@ -306,6 +337,10 @@ const Screen = {
       <div><h1 style="font-size:clamp(44px,6vw,110px);font-style:italic">${esc(QUIZ.titel)}</h1><p style="font-size:clamp(20px,2.4vw,40px);margin:1vh 0 3vh">${esc(QUIZ.ondertitel)} · ${ps.length} ${ps.length === 1 ? "speler" : "spelers"} klaar</p>
       <div class="chips">${ps.map(p => `<span class="chip ok">${esc(p.name)}</span>`).join("")}</div></div></div>`;
     }
+    if (it.type === "intro") {
+      setTimeout(() => { const cv = $("#fw"); if (cv) fireworks(cv); }, 50);
+      return `<canvas id="fw" class="fw"></canvas><div class="intro"><div class="rays"></div><img class="qmhead" src="${esc(encodeURI(it.foto || ""))}" alt=""><div class="introtxt"><p>${esc(it.sub || "Uw quizmaster voor vanavond")}</p><h1>${esc(it.titel || "")}</h1>${it.extra ? `<p class="small">${esc(it.extra)}</p>` : ""}</div></div>`;
+    }
     if (it.type === "collage") {
       const fs = (it.fotos || []).slice(0, 4);
       return `<div class="collage"><div class="ctext"><div class="deco">✦</div><h1>${esc(it.titel || "")}</h1><p>${esc(it.sub || "")}</p></div><div class="cgrid n${fs.length}">${fs.map((f, i) => `<figure style="--i:${i}"><img src="${esc(f)}" alt=""></figure>`).join("")}</div></div>`;
@@ -327,6 +362,13 @@ const Screen = {
         body = `<div class="answer"><div class="lbl">Snelste liftbouwers</div><ol class="olist" style="color:var(--ink)">${rows.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x.n)} <span style="margin-left:auto">${secs(x.v)}${x.pt ? ` · +${x.pt}` : ""}</span></li>`).join("") || "<li>Niemand werd op tijd klaar</li>"}</ol></div>`;
       }
     }
+    if (it.type === "hockey") {
+      if (s.phase !== "reveal") body = `<div class="rinkbox tv">${rinkSVG()}<img class="goalie tvg" src="${esc(encodeURI(it.keeper || ""))}" alt=""><div class="tvpucks">${(it.hoofden || []).map(h => `<img src="${esc(encodeURI(h))}" alt="">`).join("")}</div></div><div class="chips" id="liftlist"></div>`;
+      else {
+        const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v, pt: pts(it, p.id) })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v);
+        body = `<div class="answer"><div class="lbl">Snelste schutters</div><ol class="olist" style="color:var(--ink)">${rows.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x.n)} <span style="margin-left:auto">${secs(x.v)}${x.pt ? ` · +${x.pt}` : ""}</span></li>`).join("") || "<li>Niemand scoorde alle pucks</li>"}</ol></div>`;
+      }
+    }
     if (it.type === "volgorde" && s.phase !== "reveal") body = `<ul class="olist">${shuffled(it).map(i => `<li><b>•</b>${esc(it.items[i])}</li>`).join("")}</ul>`;
     if (it.type === "getal" && s.phase !== "reveal" && it.eenheid) body = `<div style="font-size:clamp(18px,2vw,32px);opacity:.85">Antwoord in ${esc(it.eenheid)}</div>`;
     let reveal = "";
@@ -341,7 +383,7 @@ const Screen = {
       reveal = it.type === "volgorde"
         ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
         : `<div class="answer"><div class="lbl">Antwoord</div><div class="val">${esc(answerText(it))}</div>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
-      if (it.type === "lift") reveal = "";
+      if (it.type === "lift" || it.type === "hockey") reveal = "";
       if (it.type === "keuze") reveal = it.uitleg ? `<div class="answer"><div class="ex">${esc(it.uitleg)}</div></div>` : "";
       reveal += `<div class="chips">${chips}</div>`;
     }
@@ -390,7 +432,7 @@ const Phone = {
     const s = st(), it = cur();
     const mine = ((S.answers || {})[it.id] || {})[pid];
     const tot = totals(), me = tot.findIndex(t => t.id === pid);
-    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : "", it.type === "lift" && mine ? "done" : ""].join("|");
+    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : "", (it.type === "lift" || it.type === "hockey") && mine ? "done" : ""].join("|");
     if (key !== this.key || !$("#body")) {
       this.key = key; this.order = null;
       $("#ph").innerHTML = `<div class="phead"><span class="me">${esc(S.players[pid].name)}</span><span class="score" id="sc"></span></div><div id="body">${this.body(it, s, pid, mine)}</div>`;
@@ -416,6 +458,7 @@ const Phone = {
   },
   body(it, s, pid, mine) {
     if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
+    if (it.type === "intro") return `<div class="card" style="text-align:center"><div class="lab">Applaus!</div><img src="${esc(encodeURI(it.foto || ""))}" alt="" style="width:120px;height:120px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 4px #d9b45a;object-fit:cover;background:none"><h2 style="font-size:28px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
@@ -426,6 +469,10 @@ const Phone = {
     }
     if (s.phase === "closed") return `<div class="card">${head}<div class="status">Antwoorden gesloten.${mine ? ` Jij: ${esc(showAns(it, mine.v))}` : " Je hebt niet geantwoord."}</div></div>`;
     const v = mine ? mine.v : null;
+    if (it.type === "hockey") {
+      if (mine) return `<div class="card">${head}<div class="result ok"><div class="pts">${secs(mine.v)}</div><div style="font-weight:800">Alle pucks zitten erin! ✦ Wacht op de anderen.</div></div></div>`;
+      return `<div class="card">${head}<div class="big" id="lclock" style="font-size:32px">0,00 s</div><div class="rinkbox" id="rink">${rinkSVG()}<img class="goalie" id="goalie" src="${esc(encodeURI(it.keeper || ""))}" alt=""><img class="puck" id="puck" alt=""><div class="goalmsg" id="gmsg"></div></div><div class="tray small" id="htray"></div><div class="muted" style="font-size:15px;text-align:center">Veeg het hoofd naar het doel. Pas op voor de keeper!</div></div>`;
+    }
     if (it.type === "lift") {
       if (mine) return `<div class="card">${head}<div class="result ok"><div class="pts">${secs(mine.v)}</div><div style="font-weight:800">De lift vertrekt! ✦ Wacht op de anderen.</div></div><div class="liftbox ride">${liftSVG()}<div class="seats">${(it.hoofden || []).map(h => `<span class="head" style="${headStyle(h)}"></span>`).join("")}</div></div></div>`;
       return `<div class="card">${head}<div class="big" id="lclock" style="font-size:36px">0,00 s</div><div class="liftbox" id="lbox">${liftSVG()}<div class="seats">${(it.hoofden || []).map((_, i) => `<span class="slot" data-slot="${i}"></span>`).join("")}</div></div><div class="tray" id="tray"></div><div class="muted" style="font-size:15px;text-align:center">Sleep elk hoofd naar een zitje. De tijd loopt!</div></div>`;
@@ -445,6 +492,46 @@ const Phone = {
     if (it.type === "getal" && b) { const go = () => { const x = a.value.replace(/\s/g, "").replace(",", "."); if (x === "" || isNaN(+x)) { a.focus(); return; } send(+x); a.blur(); }; b.onclick = go; a.onkeydown = e => { if (e.key === "Enter") go(); }; }
     if (it.type === "meer" && b) b.onclick = () => send([...document.querySelectorAll("[data-f]")].map(x => x.value.trim()));
     if (it.type === "keuze") document.querySelectorAll("[data-o]").forEach(x => x.onclick = () => { document.querySelectorAll("[data-o]").forEach(y => y.classList.remove("sel")); x.classList.add("sel"); send(+x.dataset.o); });
+    if (it.type === "hockey" && $("#rink")) {
+      const rink = $("#rink"), puck = $("#puck"), goalie = $("#goalie"), msg = $("#gmsg"), tray = $("#htray");
+      const queue = (it.hoofden || []).slice().sort(() => Math.random() - .5), N = queue.length;
+      let W = rink.clientWidth, H = rink.clientHeight, pr, gr, scored = 0, cur = null, mv = false, drag = false, px = 0, py = 0, vx = 0, vy = 0, trail = [], gx = 0, done = false;
+      const t0 = performance.now(); clearInterval(this._lt); this._lt = setInterval(() => { const c = $("#lclock"); if (!c || done) return clearInterval(this._lt); c.textContent = secs(performance.now() - t0); }, 50);
+      const dims = () => { W = rink.clientWidth; H = rink.clientHeight; pr = W * .072; gr = W * .07; puck.style.width = puck.style.height = 2 * pr + "px"; goalie.style.width = goalie.style.height = 2 * gr + "px"; };
+      const drawTray = () => { tray.innerHTML = queue.map(h => `<img src="${esc(encodeURI(h))}" alt="">`).join(""); };
+      const place = () => { puck.style.transform = `translate(${px - pr}px,${py - pr}px)`; };
+      const flash = (t, ok) => { msg.textContent = t; msg.className = "goalmsg show" + (ok ? " ok" : ""); setTimeout(() => msg.className = "goalmsg", 700); };
+      const next = () => { if (!queue.length) { done = true; const ms = Math.round(performance.now() - t0); puck.style.display = "none"; flash("Alle pucks erin!", true); setTimeout(() => send(ms), 800); return; } cur = queue.shift(); drawTray(); puck.src = encodeURI(cur); puck.style.display = ""; px = W / 2; py = H * .85; vx = vy = 0; mv = false; place(); };
+      const reset = () => { px = W / 2; py = H * .85; vx = vy = 0; mv = false; place(); };
+      dims(); next();
+      puck.addEventListener("pointerdown", e => { if (mv || done) return; e.preventDefault(); drag = true; puck.setPointerCapture(e.pointerId); trail = [[e.clientX, e.clientY, performance.now()]]; });
+      puck.addEventListener("pointermove", e => { if (!drag) return; const b = rink.getBoundingClientRect(); px = Math.max(pr, Math.min(W - pr, e.clientX - b.left)); py = Math.max(H * .58, Math.min(H - pr, e.clientY - b.top)); place(); trail.push([e.clientX, e.clientY, performance.now()]); if (trail.length > 6) trail.shift(); });
+      const release = () => { if (!drag) return; drag = false; const a = trail[0], z = trail[trail.length - 1], dt = Math.max(16, z[2] - a[2]); vx = (z[0] - a[0]) / dt * 16; vy = (z[1] - a[1]) / dt * 16; const sp = Math.hypot(vx, vy), max = H / 28; if (sp > max) { vx *= max / sp; vy *= max / sp; } if (sp < 2) { reset(); return; } mv = true; };
+      puck.addEventListener("pointerup", release); puck.addEventListener("pointercancel", release);
+      const gy = H * .075, gyK = H * .13;
+      const loop = t => {
+        if (!rink.isConnected) return;
+        if (rink.clientWidth !== W) dims();
+        const gx1 = W * .34, gx2 = W * .66, amp = (gx2 - gx1) / 2 - gr * .35, spd = 1250 - scored * 110;
+        gx = W / 2 + amp * Math.sin(t / spd * 2) * (Math.sin(t / 1700) * .25 + .85);
+        goalie.style.transform = `translate(${gx - gr}px,${gyK - gr}px)`;
+        if (mv) {
+          px += vx; py += vy; vx *= .995; vy *= .995;
+          if (px < pr) { px = pr; vx = -vx * .8; } if (px > W - pr) { px = W - pr; vx = -vx * .8; }
+          if (py > H - pr) { py = H - pr; vy = -vy * .8; }
+          const dx = px - gx, dy = py - gyK, d = Math.hypot(dx, dy);
+          if (d < pr + gr) { const nx = dx / d, ny = dy / d, dot = vx * nx + vy * ny; if (dot < 0) { vx = (vx - 2 * dot * nx) * .85; vy = (vy - 2 * dot * ny) * .85; } px = gx + nx * (pr + gr + 1); py = gyK + ny * (pr + gr + 1); flash("Gered!"); if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (x) {} }
+          if (py - pr < gy) {
+            if (px > gx1 && px < gx2) { scored++; mv = false; puck.style.transform += " scale(.4)"; flash("GOAL!", true); if (navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} setTimeout(next, 450); }
+            else { py = gy + pr; vy = -vy * .8; }
+          }
+          if (mv && Math.hypot(vx, vy) < .35) { flash("Mis!"); setTimeout(reset, 300); mv = false; }
+          if (mv) place();
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
     if (it.type === "lift" && $("#tray")) {
       const hs = it.hoofden || [], tray = $("#tray"), t0 = performance.now();
       const order = hs.map((_, i) => i).sort(() => Math.random() - .5);
