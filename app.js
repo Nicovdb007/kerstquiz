@@ -162,7 +162,7 @@ function showAns(it, v) {
 function timeLeft() { const t = st().timerEnd; return t ? Math.max(0, Math.ceil((t - Date.now()) / 1000)) : null; }
 
 /* ================= routing ================= */
-const route = () => (location.hash || "").replace("#", "") || "spel";
+const route = () => { let h = ""; try { h = decodeURIComponent(location.hash || ""); } catch (e) { h = location.hash || ""; } h = h.replace(/[#\s]/g, "").toLowerCase(); return h === "quizmaster" || h === "master" ? "host" : h === "tv" ? "scherm" : h || "spel"; };
 let view = null;
 function start() {
   const r = route();
