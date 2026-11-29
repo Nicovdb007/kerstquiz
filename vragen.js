@@ -37,7 +37,7 @@ window.QUIZ = {
   sfeerfoto: "fotos/gala-ski.jpg",
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
   diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
-            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg", "fotos/les arcs 1.jpeg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
 
@@ -240,7 +240,10 @@ window.QUIZ = {
 
     /* ---------- RONDE 9 ---------- */
     { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "5 iconische foto's" },
-    { id: "r9q1", type: "open", todo: true, vraag: "Naar welke artiest verwijst deze iconische foto?", foto: "fotos/ronde9-1.jpg", antwoord: "" },
+    { id: "r9q1", type: "open", vraag: "Uit welke legendarische show komt deze foto?",
+      foto: "fotos/Guitar man.png", effect: "spot", duur: 25,
+      antwoord: "Elvis '68 Comeback Special", ook: ["68 Comeback Special", "Comeback Special", "Elvis Comeback Special"], bevat: ["comeback"],
+      uitleg: "De openingsscène 'Trouble / Guitar Man' van Elvis' '68 Comeback Special (NBC, 1968): rode sjaal, rode gitaar en een wand vol gitaristen-silhouetten." },
     { id: "r9q2", type: "open", todo: true, vraag: "Aan welk iconisch hotel werd deze foto genomen?", foto: "fotos/ronde9-2.jpg", antwoord: "" },
     { id: "r9q3", type: "open", todo: true, vraag: "In welke stad werd deze foto genomen?", foto: "fotos/ronde9-3.jpg", antwoord: "" },
     { id: "r9q4", type: "open", todo: true, vraag: "In welk skigebied werd deze foto genomen?", foto: "fotos/ronde9-4.jpg", antwoord: "" },
