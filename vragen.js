@@ -41,7 +41,7 @@ window.QUIZ = {
   achtergronden: ["fotos/landschap-hotel.jpg", "fotos/landschap-arc1800.jpg"],
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
   diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
-            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg", "fotos/les arcs 1.jpeg",
+            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg",
             "fotos/la-2025-lesarcs.jpg", "fotos/la-2012-ski-1.jpg", "fotos/la-2025-terras.jpg", "fotos/la-2012-ski-2.jpg",
             "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
@@ -283,7 +283,8 @@ window.QUIZ = {
       uitleg: "De openingsscène 'Trouble / Guitar Man' van Elvis' '68 Comeback Special (NBC, 1968): rode sjaal, rode gitaar en een wand vol gitaristen-silhouetten." },
     { id: "r9q2", type: "open", todo: true, vraag: "Aan welk iconisch hotel werd deze foto genomen?", foto: "fotos/ronde9-2.jpg", antwoord: "" },
     { id: "r9q3", type: "open", todo: true, vraag: "In welke stad werd deze foto genomen?", foto: "fotos/ronde9-3.jpg", antwoord: "" },
-    { id: "r9q4", type: "open", todo: true, vraag: "In welk skigebied werd deze foto genomen?", foto: "fotos/ronde9-4.jpg", antwoord: "" },
+    { id: "r9q4", type: "open", vraag: "In welk skigebied werd deze iconische foto genomen?", foto: "fotos/les arcs 1.jpeg",
+      antwoord: "Les Arcs", ook: ["Arc 1800", "Les Arcs 1800"], bevat: ["arcs"] },
     { id: "r9q5", type: "open", todo: true, vraag: "In welke badplaats werd deze foto genomen?", foto: "fotos/ronde9-5.jpg", antwoord: "" },
 
     /* ---------- EINDSTAND ---------- */
