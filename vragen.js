@@ -37,7 +37,9 @@ window.QUIZ = {
   sfeerfoto: "fotos/gala-ski.jpg",
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
   diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
-            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg", "fotos/les arcs 1.jpeg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg", "fotos/les arcs 1.jpeg",
+            "fotos/la-2025-lesarcs.jpg", "fotos/la-2012-ski-1.jpg", "fotos/la-2025-terras.jpg", "fotos/la-2012-ski-2.jpg",
+            "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
 
@@ -46,6 +48,8 @@ window.QUIZ = {
       fotos: ["fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg"] },
     { id: "c2", type: "collage", titel: "Een jaar vol avontuur", sub: "Van de Everest tot Les Arcs",
       fotos: ["fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/gala-ski.jpg"] },
+    { id: "c3", type: "collage", titel: "Les Arcs, toen en nu", sub: "Een weerzien met oude bekenden",
+      fotos: ["fotos/la-2012-ski-1.jpg", "fotos/la-2012-ski-2.jpg", "fotos/la-2025-lesarcs.jpg", "fotos/la-2025-terras.jpg"] },
 
     /* ---------- OPWARMER (voorbeeld fotoeffect) ---------- */
     { id: "t0", type: "open", label: "Opwarmer",
@@ -177,7 +181,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor5.jpg", antwoord: "" },
 
     /* ---------- RONDE 6 ---------- */
-    { id: "r6", type: "titel", achtergrond: "fotos/gala-everest.jpg", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
+    { id: "r6", type: "titel", achtergrond: "fotos/la-2025-lesarcs.jpg", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
     { id: "r6q1", type: "getal", eenheid: "meter",
       vraag: "Hoe hoog is de Aiguille Rouge, het hoogste punt van Les Arcs?",
       antwoord: 3226 },
@@ -193,6 +197,10 @@ window.QUIZ = {
     { id: "r6q5", type: "getal", eenheid: "cadeaus",
       vraag: "Je zingt 'The Twelve Days of Christmas' helemaal uit. Hoeveel cadeaus heb je dan in totaal gekregen?",
       antwoord: 364, uitleg: "Elke dag komen alle vorige cadeaus opnieuw: 1 + 3 + 6 + … + 78 = 364." },
+    { id: "r6q6", type: "getal", eenheid: "",
+      vraag: "In welk jaar werd deze foto in de stoeltjeslift van Les Arcs genomen?",
+      foto: "fotos/la-2012-stoeltjeslift.jpg", effect: "wazig", duur: 25,
+      antwoord: 2012, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
 
     /* ---------- TUSSENDOORVRAAG 6 ---------- */
     { id: "t6", type: "open", label: "Tussendoorvraag 6", todo: true,
@@ -200,7 +208,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor6.jpg", antwoord: "" },
 
     /* ---------- RONDE 7 ---------- */
-    { id: "r7", type: "titel", achtergrond: "fotos/gala-ski.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
+    { id: "r7", type: "titel", achtergrond: "fotos/la-2025-piste.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
     { id: "r7q1", type: "volgorde",
       vraag: "Zet deze bergen van hoog naar laag.",
       items: ["Mont Blanc", "Matterhorn", "Eiger", "Aiguille Rouge", "Zugspitze"],
@@ -216,7 +224,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor7.jpg", antwoord: "" },
 
     /* ---------- RONDE 8 ---------- */
-    { id: "r8", type: "titel", achtergrond: "fotos/gala-india.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
+    { id: "r8", type: "titel", achtergrond: "fotos/la-2025-avond.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
     { id: "r8q1", type: "keuze",
       vraag: "In welk land eten veel gezinnen met Kerstmis traditioneel bij KFC?",
       opties: ["Japan", "Zuid-Korea", "Verenigde Staten", "Australië"], juist: 0 },
