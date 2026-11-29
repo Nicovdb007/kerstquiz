@@ -242,6 +242,14 @@ function decor() {
     return `<i class="${kind}" style="left:${Math.random() * 100}%;--sz:${size.toFixed(1)}px;--op:${op.toFixed(2)};--amp:${amp.toFixed(0)}px;--bl:${blur}px;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s"><b style="animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s">${kind === "c" ? "❄" : ""}</b></i>`;
   }).join("");
   document.body.prepend(f);
+  // --- echte landschapsfoto's als achtergrond (wisselen per scherm); getekend landschap als reserve
+  const bgList = (QUIZ.achtergronden || []).filter(Boolean);
+  if (bgList.length) {
+    const bd = document.createElement("div"); bd.className = "backdrop"; bd.innerHTML = "<i></i><i></i>"; document.body.prepend(bd);
+    let cur = -1, layer = 0;
+    window.__setBackdrop = n => { const k = ((n % bgList.length) + bgList.length) % bgList.length; if (k === cur) return; const im = new Image(); im.onload = () => { cur = k; layer ^= 1; const L = bd.children; L[layer].style.backgroundImage = `url('${encodeURI(bgList[k]).replace(/'/g, "")}')`; L[layer].classList.add("on"); L[layer ^ 1].classList.remove("on"); document.body.classList.add("hasbd"); }; im.src = encodeURI(bgList[k]); };
+    window.__setBackdrop(0);
+  }
   // --- nachtelijk berglandschap (getekend, altijd hetzelfde dankzij vaste toevalsreeks)
   const c = document.createElement("canvas"); c.className = "alps"; document.body.prepend(c);
   const draw = () => {
@@ -297,7 +305,7 @@ const Screen = {
     const key = [s.idx, s.phase, s.board, s.reveal, it.type === "slot" || s.board || s.phase === "reveal" ? JSON.stringify(totals().map(t => t.score)) : "", it.type === "lobby" ? players().length : "", s.phase === "reveal" ? JSON.stringify(S.override?.[it.id] || {}) + JSON.stringify(ans) : ""].join("|");
     const badge = $("#badge");
     badge.classList.toggle("hide", !isQ(it)); badge.textContent = it._label || "";
-    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); }
+    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); if (window.__setBackdrop) window.__setBackdrop(s.idx || 0); }
     this.footer(it, s, ans);
     const ll = $("#liftlist");
     if (ll) { const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v); ll.innerHTML = rows.map((x, i) => `<span class="chip ${i === 0 ? "ok" : ""}">${i + 1}. ${esc(x.n)} · ${secs(x.v)}</span>`).join(""); }
@@ -343,7 +351,7 @@ const Screen = {
     }
     if (it.type === "collage") {
       const fs = (it.fotos || []).slice(0, 4);
-      return `<div class="collage"><div class="ctext"><div class="deco">✦</div><h1>${esc(it.titel || "")}</h1><p>${esc(it.sub || "")}</p></div><div class="cgrid n${fs.length}">${fs.map((f, i) => `<figure style="--i:${i}"><img src="${esc(f)}" alt=""></figure>`).join("")}</div></div>`;
+      return `<div class="collage"><div class="ctext"><h1>${esc(it.titel || "")}</h1><p>${esc(it.sub || "")}</p></div><div class="cgrid n${fs.length}">${fs.map((f, i) => { const u = esc(encodeURI(f)); return `<figure style="--i:${i}"><div class="fill" style="background-image:url('${u}')"></div><img src="${u}" alt=""></figure>`; }).join("")}</div></div>`;
     }
     if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);

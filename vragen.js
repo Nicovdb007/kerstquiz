@@ -37,6 +37,8 @@ window.QUIZ = {
   titel: "Kerstquiz 2026",
   ondertitel: "Les Arcs",
   sfeerfoto: "fotos/gala-ski.jpg",
+  // echte landschapsfoto's als achtergrond van het tv-scherm (wisselen per scherm)
+  achtergronden: ["fotos/landschap-hotel.jpg", "fotos/landschap-arc1800.jpg"],
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
   diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
             "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg", "fotos/les arcs 1.jpeg",
@@ -63,6 +65,13 @@ window.QUIZ = {
       foto: "fotos/Ann 1.jpeg", effect: "zoom", focus: "32% 42%", zoom: 4, duur: 30,
       achtergrond: "fotos/Ann 1.jpeg",
       antwoord: "Dubai" },
+
+    /* ---------- ONS HOTEL ---------- */
+    { id: "hotel", type: "open", label: "Opwarmer 2",
+      vraag: "Op deze foto staat ons hotel: de aparte chalets rechts. Hoe heet het?",
+      foto: "fotos/landschap-hotel.jpg", effect: "zoom", focus: "86% 55%", zoom: 2.4, duur: 25,
+      antwoord: "L'Aiguille Grive", ook: ["Aiguille Grive", "Chalets Hôtel Aiguille Grive", "Les Chalets de l'Aiguille Grive"], bevat: ["grive"],
+      uitleg: "L'Aiguille Grive Chalets Hôtel in Arc 1800 (Charmettoger), genoemd naar de top Aiguille Grive (2732 m). We waren er al eens eerder!" },
 
     /* ---------- TUSSENDOORVRAAG 1 ---------- */
     { id: "t1", type: "open", label: "Tussendoorvraag 1", todo: true,
@@ -207,6 +216,13 @@ window.QUIZ = {
       vraag: "In welk jaar werd deze foto in de stoeltjeslift van Les Arcs genomen?",
       foto: "fotos/la-2012-stoeltjeslift.jpg", effect: "wazig", duur: 25,
       antwoord: 2012, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
+
+    /* ---------- PISTEPLAN ---------- */
+    { id: "piste", type: "keuze", label: "Het pisteplan",
+      vraag: "Welk dorp ligt volgens het pisteplan het laagst?",
+      foto: "fotos/pisteplan-lesarcs.jpg", effect: "puzzel", duur: 30, achtergrond: "fotos/pisteplan-paradiski.jpg",
+      opties: ["Vallandry", "Villaroger", "Montchavin", "Arc 1600"], juist: 1,
+      uitleg: "Villaroger 1200 m · Montchavin 1250 m · Vallandry 1600 m · Arc 1600" },
 
     /* ---------- TUSSENDOORVRAAG 6 ---------- */
     { id: "t6", type: "open", label: "Tussendoorvraag 6", todo: true,
