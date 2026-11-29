@@ -65,10 +65,11 @@ const isQ = it => !["titel", "slot", "lobby", "collage"].includes(it.type);
 const FULL = [{ id: "lobby", type: "lobby" }, ...ITEMS];
 // labels: "Ronde 3 · vraag 2"
 (() => {
-  let round = "", n = 0;
+  let round = "", n = 0, bg = "";
   FULL.forEach(it => {
-    if (it.type === "titel") { round = it.titel; n = 0; return; }
+    if (it.type === "titel") { round = it.titel; n = 0; bg = it.achtergrond || ""; return; }
     if (!isQ(it)) return;
+    it._bg = it.achtergrond || bg;
     if (it.label) { it._label = it.label; return; }
     n++; it._label = round ? `${round} · vraag ${n}` : `Vraag ${n}`;
   });
@@ -96,7 +97,7 @@ function matches(input, list, contains) {
   }
   return false;
 }
-const maxPts = it => it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
+const maxPts = it => it.type === "lift" ? ((it.punten || [3])[0]) : it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
 // deterministische volgorde-shuffle per vraag (zelfde voor iedereen)
 function shuffled(it) {
   const idx = it.items.map((_, i) => i);
@@ -115,6 +116,12 @@ function autoPts(it, pid, ans) {
     case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc) ? 1 : 0), 0);
     case "keuze": return v === it.juist ? (it.punten || 1) : 0;
     case "volgorde": return Array.isArray(v) ? v.reduce((s, x, i) => s + (x === i ? 1 : 0), 0) : 0;
+    case "lift": {
+      const ok = x => typeof x === "number" && x > 0;
+      if (!ok(v)) return 0;
+      const ts = [...new Set(Object.values(ans).map(x => x.v).filter(ok))].sort((x, y) => x - y);
+      return (it.punten || [3, 2, 1])[ts.indexOf(v)] || 0;
+    }
     case "getal": {
       const num = x => (x === "" || x == null || isNaN(+x)) ? null : +x;
       const me = num(v); if (me === null) return 0;
@@ -149,6 +156,7 @@ function answerText(it) {
     case "keuze": return it.opties[it.juist];
     case "getal": return `${it.antwoord.toLocaleString("nl-BE")} ${it.eenheid || ""}`.trim();
     case "volgorde": return it.items.map((x, i) => `${i + 1}. ${x}`).join("  ·  ");
+    case "lift": return "Zo snel mogelijk!";
   }
   return "";
 }
@@ -157,7 +165,22 @@ function showAns(it, v) {
   if (it.type === "keuze") return "ABCD"[v] + ". " + (it.opties[v] ?? "");
   if (it.type === "meer") return (v || []).map((x, i) => `${i + 1}. ${x || "–"}`).join("  ");
   if (it.type === "volgorde") return (v || []).map((x, i) => `${i + 1}. ${it.items[x]}`).join("  ");
+  if (it.type === "lift") return typeof v === "number" ? secs(v) : "";
   return String(v);
+}
+const secs = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
+const headStyle = h => `--hx:${+h.x};--hy:${+h.y};--hr:${+h.r};--ha:${+h.asp || 1};background-image:url('${encodeURI(h.foto).replace(/['"()]/g, "")}')`;
+function liftSVG(seats) {
+  // stoeltjeslift: kabel, ophanging, zitbank met zitjes (zitjes zijn HTML-vakjes erboven)
+  return `<svg viewBox="0 0 600 260" class="liftsvg" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#a8782a"/><stop offset=".4" stop-color="#f3dc9a"/><stop offset="1" stop-color="#b48632"/></linearGradient></defs>
+  <path d="M-20 18 Q300 34 620 14" stroke="#cfc7b4" stroke-width="4" fill="none"/>
+  <rect x="282" y="14" width="36" height="16" rx="5" fill="#2a2433" stroke="url(#lg)" stroke-width="2"/>
+  <path d="M300 30 V96 M300 96 Q300 110 286 112 H90 Q70 112 70 132 V160 M300 96 Q300 110 314 112 H510 Q530 112 530 132 V160" stroke="url(#lg)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <rect x="58" y="160" width="484" height="22" rx="8" fill="#7a1f3d" stroke="url(#lg)" stroke-width="3"/>
+  <rect x="58" y="182" width="484" height="12" rx="5" fill="#5e1630"/>
+  <path d="M62 228 H538" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M90 194 V228 M510 194 V228" stroke="url(#lg)" stroke-width="5"/>
+  <text x="300" y="252" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="20" fill="#f3dc9a">Les Arcs</text></svg>`;
 }
 function timeLeft() { const t = st().timerEnd; return t ? Math.max(0, Math.ceil((t - Date.now()) / 1000)) : null; }
 
@@ -176,13 +199,61 @@ setInterval(() => view && view.tick && view.tick(), 250);
 
 /* ================= decor ================= */
 function decor() {
+  // --- vallende sneeuw en glinsters: elk deeltje een eigen grootte, snelheid, diepte en wiegbeweging
   const f = document.createElement("div"); f.className = "flakes";
-  f.innerHTML = Array.from({ length: 34 }, () => { const s = 3 + Math.random() * 4; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${8 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s"></i>`; }).join("");
+  const N = 70;
+  f.innerHTML = Array.from({ length: N }, () => {
+    const r = Math.random(), depth = Math.random();
+    const kind = r < 0.68 ? "s" : r < 0.82 ? "c" : "g";
+    const size = kind === "c" ? 10 + depth * 16 : kind === "g" ? 4 + depth * 5 : 2 + depth * 7;
+    const fall = 9 + (1 - depth) * 16 + Math.random() * 6, sway = 3 + Math.random() * 5, amp = 10 + Math.random() * 40;
+    const blur = depth < 0.3 ? 1.5 : 0, op = 0.35 + depth * 0.6;
+    return `<i class="${kind}" style="left:${Math.random() * 100}%;--sz:${size.toFixed(1)}px;--op:${op.toFixed(2)};--amp:${amp.toFixed(0)}px;--bl:${blur}px;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s"><b style="animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s">${kind === "c" ? "❄" : ""}</b></i>`;
+  }).join("");
   document.body.prepend(f);
-  const m = document.createElement("div"); m.className = "mount";
-  const rays = Array.from({ length: 19 }, (_, i) => { const a = Math.PI * (i / 18); return `<line x1="800" y1="300" x2="${800 - Math.cos(a) * 900}" y2="${300 - Math.sin(a) * 420}"/>`; }).join("");
-  m.innerHTML = `<svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#a8782a"/><stop offset=".35" stop-color="#f3dc9a"/><stop offset=".6" stop-color="#c99a3b"/><stop offset="1" stop-color="#b48632"/></linearGradient><radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#d9b45a" stop-opacity=".22"/><stop offset="1" stop-color="#d9b45a" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="300" fill="url(#glow)"/><g stroke="url(#gg)" stroke-width="1" opacity=".22">${rays}</g><path d="M0 300V230l150-80 90 45 170-115 120 85 85-40 185 120 150-100 130 65 160-110 190 120 170-55v165z" fill="#0b0810" stroke="url(#gg)" stroke-width="2"/><path d="M410 80l-34 26M410 80l30 22M1080 120l-30 22M1080 120l28 20" stroke="#f3dc9a" stroke-width="2" opacity=".8"/><path d="M0 300v-35l180-45 160 35 220-60 200 70 170-45 230 55 190-35 250 45v15z" fill="#07050a" stroke="url(#gg)" stroke-width="1" opacity=".9"/></svg>`;
-  document.body.prepend(m);
+  // --- nachtelijk berglandschap (getekend, altijd hetzelfde dankzij vaste toevalsreeks)
+  const c = document.createElement("canvas"); c.className = "alps"; document.body.prepend(c);
+  const draw = () => {
+    const W = c.width = innerWidth * (devicePixelRatio > 1 ? 1.5 : 1), H = c.height = innerHeight * (devicePixelRatio > 1 ? 1.5 : 1), x = c.getContext("2d");
+    let seed = 20261222; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#07060f"); sky.addColorStop(.45, "#1a1430"); sky.addColorStop(.75, "#2c2440"); sky.addColorStop(1, "#120d18");
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { const sx = rnd() * W, sy = rnd() * H * .6, sr = rnd() * 1.3 + .2; x.fillStyle = `rgba(255,${240 + rnd() * 15 | 0},${220 + rnd() * 35 | 0},${(.25 + rnd() * .7).toFixed(2)})`; x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); }
+    const mx = W * .78, my = H * .17, mr = Math.min(W, H) * .045;
+    const glow = x.createRadialGradient(mx, my, 0, mx, my, mr * 9); glow.addColorStop(0, "rgba(255,238,200,.35)"); glow.addColorStop(1, "rgba(255,238,200,0)"); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    const mg = x.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .1, mx, my, mr); mg.addColorStop(0, "#fffaf0"); mg.addColorStop(1, "#e9dcc0"); x.fillStyle = mg; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill();
+    // bergkammen met scherpe toppen (ridged noise)
+    const lat = Array.from({ length: 512 }, () => rnd());
+    const vn = t => { const i = Math.floor(t), f = t - i, u = (1 - Math.cos(f * Math.PI)) / 2; return lat[i & 511] * (1 - u) + lat[(i + 1) & 511] * u; };
+    const ridged = (t, o) => { let v = 0, a = 1, fr = 1, n = 0; for (let k = 0; k < o; k++) { const r = 1 - Math.abs(2 * vn(t * fr + k * 37.1) - 1); v += r * r * a; n += a; a *= .5; fr *= 2.1; } return v / n; };
+    const layers = [
+      { b: .60, amp: .42, sc: 1.4, off: 3, snow: "#9fa4c2", rock: "#5d5b7c", base: "#36314f", mist: 0 },
+      { b: .70, amp: .38, sc: 1.9, off: 11, snow: "#c3c8e0", rock: "#454262", base: "#221d35", mist: 0 },
+      { b: .82, amp: .32, sc: 2.5, off: 23, snow: "#e2e6f4", rock: "#2e2a43", base: "#13101d", mist: 0 },
+      { b: .95, amp: .24, sc: 3.2, off: 41, snow: "#f3f5fc", rock: "#1a1625", base: "#08060c", mist: 0 }];
+    layers.forEach(L => {
+      const step = Math.max(2, W / 600), pts = [];
+      const K = Math.round(3 + L.sc * 2), peaks = Array.from({ length: K }, (_, k) => ({ x: (k + .2 + rnd() * .6) / K, h: .45 + rnd() * .55, w: (.7 + rnd() * .8) / K, s: 1.15 + rnd() * .5 }));
+      for (let px = 0; px <= W + step; px += step) {
+        const u = px / W, t = u * L.sc * 4 + L.off;
+        let hgt = 0; for (const pk of peaks) { const d = Math.abs(u - pk.x) / pk.w; if (d < 1) hgt = Math.max(hgt, pk.h * Math.pow(1 - d, pk.s)); }
+        hgt = Math.max(hgt, .12) + .12 * ridged(t, 5) * (.4 + hgt);
+        pts.push([px, H * L.b - H * L.amp * hgt]);
+      }
+      const top = Math.min(...pts.map(p => p[1]));
+      const g = x.createLinearGradient(0, top, 0, H); g.addColorStop(0, L.rock); g.addColorStop(1, L.base);
+      x.beginPath(); x.moveTo(0, H); pts.forEach(p => x.lineTo(p[0], p[1])); x.lineTo(W, H); x.closePath(); x.fillStyle = g; x.fill();
+      // sneeuw volgt de bergkam: dikker op de hoge toppen, grillige onderrand
+      const low = pts.map(([px, py]) => { const t = px / W * L.sc + L.off, hgt = (H * L.b - py) / (H * L.amp); return [px, py + H * L.amp * (.06 + .55 * Math.max(0, hgt) * Math.max(0, hgt)) * (.55 + .45 * vn(t * 11 + 5)) * (.7 + .3 * vn(t * 37))]; });
+      const sg = x.createLinearGradient(0, top, 0, H * L.b); sg.addColorStop(0, L.snow); sg.addColorStop(1, L.rock);
+      x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); for (let i = low.length - 1; i >= 0; i--) x.lineTo(low[i][0], low[i][1]); x.closePath(); x.fillStyle = sg; x.fill();
+      // maanlicht op de toppen: lichte rand aan de bovenkant
+      x.save(); x.strokeStyle = "rgba(255,248,230,.35)"; x.lineWidth = 1.2; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); x.restore();
+      if (L.mist) { const m = x.createLinearGradient(0, H * L.b - H * .06, 0, H * L.b + H * .06); m.addColorStop(0, "rgba(215,210,235,0)"); m.addColorStop(.5, `rgba(215,210,235,${L.mist})`); m.addColorStop(1, "rgba(215,210,235,0)"); x.fillStyle = m; x.fillRect(0, H * L.b - H * .06, W, H * .12); }
+    });
+    const vig = x.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .5, Math.max(W, H) * .8); vig.addColorStop(0, "rgba(7,5,10,0)"); vig.addColorStop(1, "rgba(7,5,10,.75)"); x.fillStyle = vig; x.fillRect(0, 0, W, H);
+  };
+  draw(); let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 200); });
 }
 
 /* ================= TV-SCHERM ================= */
@@ -197,13 +268,25 @@ const Screen = {
     badge.classList.toggle("hide", !isQ(it)); badge.textContent = it._label || "";
     if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); }
     this.footer(it, s, ans);
+    const ll = $("#liftlist");
+    if (ll) { const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v); ll.innerHTML = rows.map((x, i) => `<span class="chip ${i === 0 ? "ok" : ""}">${i + 1}. ${esc(x.n)} · ${secs(x.v)}</span>`).join(""); }
   },
   tick() { const t = $("#tmr"); if (!t) return; const l = timeLeft(); t.textContent = l === null ? "" : l > 0 ? l : "Tijd!"; t.classList.toggle("low", l !== null && l <= 10); },
   hero(it, s) {
     const h = $("#hero"); if (!h) return;
-    const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.foto || QUIZ.sfeerfoto || "") : "";
-    if (!src) { h.classList.remove("on"); return; }
-    const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${src.replace(/"/g, "")}")`; h.classList.add("on"); }; img.onerror = () => h.classList.remove("on"); img.src = src;
+    clearInterval(this._show);
+    const soft = isQ(it) && !s.board;
+    const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
+    const show = u => { if (!u) { h.classList.remove("on"); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = () => h.classList.remove("on"); img.src = encodeURI(u); };
+    const list = (QUIZ.diashow || []).filter(Boolean);
+    if (it.type === "lobby" && !s.board && list.length > 1) {
+      let k = 0; show(list[0]);
+      this._show = setInterval(() => { k = (k + 1) % list.length; h.classList.remove("on"); setTimeout(() => show(list[k]), 1200); }, 8000);
+      return;
+    }
+    h.classList.toggle("soft", soft);
+    if (h.dataset.src === src && h.classList.contains("on")) return;
+    h.dataset.src = src; show(src);
   },
   footer(it, s, ans) {
     const n = Object.keys(ans).length, tot = players().length;
@@ -230,11 +313,19 @@ const Screen = {
     if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
-    const img = it.foto ? `<div>${imgTag(it.foto, "qimg")}</div>` : "";
+    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}</div>` : "";
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
       body = `<div class="opts">${it.opties.map((o, i) => `<div class="opt ${s.phase === "reveal" ? (i === it.juist ? "right" : "wrong") : ""}"><span class="pk pk${i}">${"ABCD"[i]}</span><span>${esc(o)}</span>${s.phase === "reveal" ? `<span class="cnt">${counts[i]}</span>` : ""}</div>`).join("")}</div>`;
+    }
+    if (it.type === "lift") {
+      const hs = it.hoofden || [];
+      if (s.phase !== "reveal") body = `<div class="liftbox ride">${liftSVG()}<div class="seats">${hs.map(h => `<span class="head" style="${headStyle(h)}"></span>`).join("")}</div></div><div class="chips" id="liftlist"></div>`;
+      else {
+        const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v, pt: pts(it, p.id) })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v);
+        body = `<div class="answer"><div class="lbl">Snelste liftbouwers</div><ol class="olist" style="color:var(--ink)">${rows.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x.n)} <span style="margin-left:auto">${secs(x.v)}${x.pt ? ` · +${x.pt}` : ""}</span></li>`).join("") || "<li>Niemand werd op tijd klaar</li>"}</ol></div>`;
+      }
     }
     if (it.type === "volgorde" && s.phase !== "reveal") body = `<ul class="olist">${shuffled(it).map(i => `<li><b>•</b>${esc(it.items[i])}</li>`).join("")}</ul>`;
     if (it.type === "getal" && s.phase !== "reveal" && it.eenheid) body = `<div style="font-size:clamp(18px,2vw,32px);opacity:.85">Antwoord in ${esc(it.eenheid)}</div>`;
@@ -250,6 +341,7 @@ const Screen = {
       reveal = it.type === "volgorde"
         ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
         : `<div class="answer"><div class="lbl">Antwoord</div><div class="val">${esc(answerText(it))}</div>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
+      if (it.type === "lift") reveal = "";
       if (it.type === "keuze") reveal = it.uitleg ? `<div class="answer"><div class="ex">${esc(it.uitleg)}</div></div>` : "";
       reveal += `<div class="chips">${chips}</div>`;
     }
@@ -271,8 +363,19 @@ const Screen = {
   }
 };
 const it0 = () => FULL.find(x => x.type === "slot") || {};
+function fxTag(it) {
+  const d = (it.duur || 30) + "s", fx = String(it.effect).toLowerCase();
+  let extra = "";
+  if (fx === "puzzel") {
+    const n = 20, order = Array.from({ length: n }, (_, i) => i);
+    let seed = [...it.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 3) >>> 0;
+    for (let i = n - 1; i > 0; i--) { seed = (seed * 1664525 + 1013904223) >>> 0; const j = seed % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+    extra = `<div class="tiles">${order.map(o => `<i style="animation-delay:calc(${d} * ${o / n})"></i>`).join("")}</div>`;
+  }
+  return `<div class="fx fx-${esc(fx)}" style="--d:${d};--f:${esc(it.focus || "50% 50%")};--z:${+it.zoom || 4}"><img src="${esc(encodeURI(it.foto))}" alt="">${extra}</div>`;
+}
 function imgTag(src, cls) {
-  return `<img class="${cls}" src="${esc(src)}" alt="" onerror="this.outerHTML='<div class=&quot;noimg&quot;>Foto ontbreekt<br><small>${esc(esc(src))}</small></div>'">`;
+  return `<img class="${cls}" src="${esc(encodeURI(src))}" alt="" onerror="this.outerHTML='<div class=&quot;noimg&quot;>Foto ontbreekt<br><small>${esc(esc(src))}</small></div>'">`;
 }
 
 /* ================= GSM SPELER ================= */
@@ -287,7 +390,7 @@ const Phone = {
     const s = st(), it = cur();
     const mine = ((S.answers || {})[it.id] || {})[pid];
     const tot = totals(), me = tot.findIndex(t => t.id === pid);
-    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : ""].join("|");
+    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : "", it.type === "lift" && mine ? "done" : ""].join("|");
     if (key !== this.key || !$("#body")) {
       this.key = key; this.order = null;
       $("#ph").innerHTML = `<div class="phead"><span class="me">${esc(S.players[pid].name)}</span><span class="score" id="sc"></span></div><div id="body">${this.body(it, s, pid, mine)}</div>`;
@@ -316,13 +419,17 @@ const Phone = {
     if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
-    const head = `<div class="lab">${esc(it._label)}</div><div class="pq">${esc(it.vraag)}</div>${it.foto ? imgTag(it.foto, "") : ""}`;
+    const head = `<div class="lab">${esc(it._label)}</div><div class="pq">${esc(it.vraag)}</div>${it.foto ? (it.effect && s.phase !== "reveal" ? `<div class="status">✦ Kijk naar het grote scherm</div>` : imgTag(it.foto, "")) : ""}`;
     if (s.phase === "reveal") {
       const p = pts(it, pid), m = maxPts(it);
-      return `<div class="card">${head}<div class="result ${p > 0 ? "ok" : "no"}"><div class="pts">${p > 0 ? "+" + p : "0"}</div><div style="font-weight:800">${p >= m ? "Helemaal juist!" : p > 0 ? "Gedeeltelijk juist" : "Helaas"}</div></div><div class="hans">Antwoord: ${esc(answerText(it))}</div>${mine ? `<div class="muted" style="font-size:15px">Jij: ${esc(showAns(it, mine.v))}</div>` : ""}</div>`;
+      return `<div class="card">${head}<div class="result ${p > 0 ? "ok" : "no"}"><div class="pts">${p > 0 ? "+" + p : "0"}</div><div style="font-weight:800">${it.type === "lift" ? (p >= m ? "Snelste liftbouwer!" : p > 0 ? "Op het podium!" : "Net naast het podium") : p >= m ? "Helemaal juist!" : p > 0 ? "Gedeeltelijk juist" : "Helaas"}</div></div>${it.type === "lift" ? "" : `<div class="hans">Antwoord: ${esc(answerText(it))}</div>`}${mine ? `<div class="muted" style="font-size:15px">Jij: ${esc(showAns(it, mine.v))}</div>` : ""}</div>`;
     }
     if (s.phase === "closed") return `<div class="card">${head}<div class="status">Antwoorden gesloten.${mine ? ` Jij: ${esc(showAns(it, mine.v))}` : " Je hebt niet geantwoord."}</div></div>`;
     const v = mine ? mine.v : null;
+    if (it.type === "lift") {
+      if (mine) return `<div class="card">${head}<div class="result ok"><div class="pts">${secs(mine.v)}</div><div style="font-weight:800">De lift vertrekt! ✦ Wacht op de anderen.</div></div><div class="liftbox ride">${liftSVG()}<div class="seats">${(it.hoofden || []).map(h => `<span class="head" style="${headStyle(h)}"></span>`).join("")}</div></div></div>`;
+      return `<div class="card">${head}<div class="big" id="lclock" style="font-size:36px">0,00 s</div><div class="liftbox" id="lbox">${liftSVG()}<div class="seats">${(it.hoofden || []).map((_, i) => `<span class="slot" data-slot="${i}"></span>`).join("")}</div></div><div class="tray" id="tray"></div><div class="muted" style="font-size:15px;text-align:center">Sleep elk hoofd naar een zitje. De tijd loopt!</div></div>`;
+    }
     let input = "";
     if (it.type === "open") input = `<input id="a" value="${esc(v || "")}" placeholder="Jouw antwoord" autocomplete="off" enterkeyhint="send"><button class="pbtn" id="send">Verstuur</button>`;
     if (it.type === "getal") input = `<input id="a" inputmode="decimal" value="${esc(v ?? "")}" placeholder="Getal${it.eenheid ? " (" + esc(it.eenheid) + ")" : ""}"><button class="pbtn" id="send">Verstuur</button>`;
@@ -338,6 +445,35 @@ const Phone = {
     if (it.type === "getal" && b) { const go = () => { const x = a.value.replace(/\s/g, "").replace(",", "."); if (x === "" || isNaN(+x)) { a.focus(); return; } send(+x); a.blur(); }; b.onclick = go; a.onkeydown = e => { if (e.key === "Enter") go(); }; }
     if (it.type === "meer" && b) b.onclick = () => send([...document.querySelectorAll("[data-f]")].map(x => x.value.trim()));
     if (it.type === "keuze") document.querySelectorAll("[data-o]").forEach(x => x.onclick = () => { document.querySelectorAll("[data-o]").forEach(y => y.classList.remove("sel")); x.classList.add("sel"); send(+x.dataset.o); });
+    if (it.type === "lift" && $("#tray")) {
+      const hs = it.hoofden || [], tray = $("#tray"), t0 = performance.now();
+      const order = hs.map((_, i) => i).sort(() => Math.random() - .5);
+      tray.innerHTML = order.map(i => `<span class="head drag" data-h="${i}" style="${headStyle(hs[i])}"></span>`).join("");
+      clearInterval(this._lt); this._lt = setInterval(() => { const c = $("#lclock"); if (!c) return clearInterval(this._lt); c.textContent = secs(performance.now() - t0); }, 50);
+      let placed = 0;
+      tray.querySelectorAll(".drag").forEach(el => {
+        el.addEventListener("pointerdown", e => {
+          if (el.dataset.done) return;
+          e.preventDefault(); el.setPointerCapture(e.pointerId);
+          const r0 = el.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
+          el.classList.add("lift-up"); el.style.position = "fixed"; el.style.zIndex = 50; el.style.left = r0.left + "px"; el.style.top = r0.top + "px";
+          const move = ev => { el.style.left = ev.clientX - dx + "px"; el.style.top = ev.clientY - dy + "px"; };
+          const up = ev => {
+            el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+            const cx = ev.clientX - dx + r0.width / 2, cy = ev.clientY - dy + r0.height / 2;
+            let best = null, bd = 1e9;
+            document.querySelectorAll(".slot:not(.full)").forEach(sl => { const b = sl.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy); if (d < bd) { bd = d; best = sl; } });
+            el.classList.remove("lift-up"); el.style.position = ""; el.style.left = ""; el.style.top = ""; el.style.zIndex = "";
+            if (best && bd < best.getBoundingClientRect().width * 1.1) {
+              best.classList.add("full"); el.style.setProperty("--s", best.getBoundingClientRect().width + "px"); best.appendChild(el); el.dataset.done = 1; el.classList.add("seated"); placed++;
+              if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {}
+              if (placed === hs.length) { const ms = Math.round(performance.now() - t0); clearInterval(this._lt); $("#lbox").classList.add("go"); setTimeout(() => send(ms), 900); }
+            }
+          };
+          el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+        });
+      });
+    }
     if (it.type === "volgorde" && $("#ord")) {
       const mine = ((S.answers || {})[it.id] || {})[pid];
       this.order = mine && Array.isArray(mine.v) ? [...mine.v] : shuffled(it);

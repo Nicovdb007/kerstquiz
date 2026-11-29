@@ -13,10 +13,19 @@
                  de tweede dichtste 1 punt.
      volgorde  : rangschikken. 'items' in de JUISTE volgorde; de spelers
                  krijgen ze door elkaar. 1 punt per juiste plaats.
+     lift      : doe-opdracht: hoofden zo snel mogelijk in de zetellift slepen (snelste wint)
      collage   : openingsscherm met 2 tot 4 foto's ('fotos'), geen antwoorden
      slot      : eindstand met podium
 
    Foto toevoegen: zet het bestand in de map 'fotos' en vul 'foto' in.
+   Fotoeffect bij een vraag (alleen op het tv-scherm, bij 'Toon antwoord' is de foto volledig):
+     effect: "zoom"   (start ingezoomd en zoomt traag uit; focus: "x% y%" = waar het begint, zoom: 4)
+     effect: "wazig"  (start wazig en wordt langzaam scherp)
+     effect: "puzzel" (puzzelstukjes vallen één voor één weg)
+     effect: "spot"   (een spot zoekt over de foto en wordt groter)
+     duur: 30         (aantal seconden van het effect)
+   Achtergrondfoto: 'achtergrond' bij een rondetitel geldt voor alle vragen van die ronde;
+   bij een vraag zelf geldt hij enkel voor die vraag.
    'todo: true' = nog in te vullen door de quizmaster (je ziet een waarschuwing
    in het quizmasterpaneel tot je het weghaalt).
    Als quizmaster kun je achteraf altijd punten bijgeven of aftrekken.
@@ -25,7 +34,10 @@
 window.QUIZ = {
   titel: "Kerstquiz 2026",
   ondertitel: "Les Arcs",
-  sfeerfoto: "fotos/gala-ski.jpg",   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+  sfeerfoto: "fotos/gala-ski.jpg",
+  // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
+  diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
+            "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
 
@@ -35,13 +47,20 @@ window.QUIZ = {
     { id: "c2", type: "collage", titel: "Een jaar vol avontuur", sub: "Van de Everest tot Les Arcs",
       fotos: ["fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/gala-ski.jpg"] },
 
+    /* ---------- OPWARMER (voorbeeld fotoeffect) ---------- */
+    { id: "t0", type: "open", label: "Opwarmer",
+      vraag: "In welke stad werd deze foto genomen?",
+      foto: "fotos/Ann 1.jpeg", effect: "zoom", focus: "32% 42%", zoom: 4, duur: 30,
+      achtergrond: "fotos/Ann 1.jpeg",
+      antwoord: "Dubai" },
+
     /* ---------- TUSSENDOORVRAAG 1 ---------- */
     { id: "t1", type: "open", label: "Tussendoorvraag 1", todo: true,
       vraag: "Van welk merk is de skijas van de persoon links op de foto?",
       foto: "fotos/tussendoor1.jpg", antwoord: "" },
 
     /* ---------- RONDE 1 ---------- */
-    { id: "r1", type: "titel", titel: "Ronde 1", sub: "5 vragen en 1 rode draad" },
+    { id: "r1", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 1", sub: "5 vragen en 1 rode draad" },
     { id: "r1q1", type: "open",
       vraag: "We zoeken een Duitse ingenieur. In 1893 kreeg hij een patent op een motor zonder bougie, die vandaag nog altijd zijn naam draagt.",
       antwoord: "Rudolf Diesel", ook: ["Diesel", "Rudolph Diesel"] },
@@ -68,7 +87,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor2.jpg", antwoord: "" },
 
     /* ---------- RONDE 2 ---------- */
-    { id: "r2", type: "titel", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
+    { id: "r2", type: "titel", achtergrond: "fotos/gala-paleis.jpg", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
     { id: "r2q1", type: "open",
       vraag: "Hoeveel meter lopen de vier atleten van een 4×400 meter-aflossing samen?",
       antwoord: "1600" },
@@ -95,7 +114,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor3.jpg", antwoord: "" },
 
     /* ---------- RONDE 3 ---------- */
-    { id: "r3", type: "titel", titel: "Ronde 3", sub: "2026 in het nieuws · meerkeuze" },
+    { id: "r3", type: "titel", achtergrond: "fotos/Elias 2.jpeg", titel: "Ronde 3", sub: "2026 in het nieuws · meerkeuze" },
     { id: "r3q1", type: "keuze",
       vraag: "Welk land werd in juli 2026 wereldkampioen voetbal?",
       opties: ["Argentinië", "Spanje", "Frankrijk", "Engeland"], juist: 1,
@@ -124,7 +143,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor4.jpg", antwoord: "" },
 
     /* ---------- RONDE 4 ---------- */
-    { id: "r4", type: "titel", titel: "Ronde 4", sub: "Wie zie je hier?" },
+    { id: "r4", type: "titel", achtergrond: "fotos/gala-dubai.jpg", titel: "Ronde 4", sub: "Wie zie je hier?" },
     { id: "r4q1", type: "meer", todo: true,
       vraag: "Geef de namen van de 5 personen op de foto's.",
       foto: "fotos/ronde4.jpg",
@@ -132,12 +151,25 @@ window.QUIZ = {
       antwoorden: [[""], [""], [""], [""], [""]] },
 
     /* ---------- RONDE 5 ---------- */
-    { id: "r5", type: "titel", titel: "Ronde 5", sub: "Logo's herkennen" },
+    { id: "r5", type: "titel", achtergrond: "fotos/Ann 1.jpeg", titel: "Ronde 5", sub: "Logo's herkennen" },
     { id: "r5q1", type: "meer", todo: true,
       vraag: "Van welke merken zie je hier 5 logo's?",
       foto: "fotos/ronde5.jpg",
       vakken: ["1", "2", "3", "4", "5"],
       antwoorden: [[""], [""], [""], [""], [""]] },
+
+    /* ---------- DOE-OPDRACHT: ZETELLIFT ---------- */
+    { id: "lift1", type: "lift", label: "Doe-opdracht",
+      vraag: "Zet de 5 hoofden zo snel mogelijk in de zetellift van Les Arcs!",
+      punten: [3, 2, 1],   // snelste, tweede, derde
+      // x, y = middelpunt van het gezicht (deel van breedte/hoogte), r = straal (deel van breedte), asp = hoogte/breedte van de foto
+      hoofden: [
+        { foto: "fotos/gala-parijs.jpg", x: .4785, y: .2311, r: .0928, asp: 1.5 },
+        { foto: "fotos/gala-dubai.jpg",  x: .4878, y: .3086, r: .0800, asp: .9139 },
+        { foto: "fotos/gala-everest.jpg", x: .4248, y: .1628, r: .0879, asp: 1.5 },
+        { foto: "fotos/gala-paleis.jpg", x: .4270, y: .2287, r: .0600, asp: 1.0942 },
+        { foto: "fotos/gala-paleis.jpg", x: .5738, y: .2226, r: .0626, asp: 1.0942 }
+      ] },
 
     /* ---------- TUSSENDOORVRAAG 5 ---------- */
     { id: "t5", type: "open", label: "Tussendoorvraag 5", todo: true,
@@ -145,7 +177,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor5.jpg", antwoord: "" },
 
     /* ---------- RONDE 6 ---------- */
-    { id: "r6", type: "titel", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
+    { id: "r6", type: "titel", achtergrond: "fotos/gala-everest.jpg", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
     { id: "r6q1", type: "getal", eenheid: "meter",
       vraag: "Hoe hoog is de Aiguille Rouge, het hoogste punt van Les Arcs?",
       antwoord: 3226 },
@@ -168,7 +200,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor6.jpg", antwoord: "" },
 
     /* ---------- RONDE 7 ---------- */
-    { id: "r7", type: "titel", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
+    { id: "r7", type: "titel", achtergrond: "fotos/gala-ski.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
     { id: "r7q1", type: "volgorde",
       vraag: "Zet deze bergen van hoog naar laag.",
       items: ["Mont Blanc", "Matterhorn", "Eiger", "Aiguille Rouge", "Zugspitze"],
@@ -184,7 +216,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor7.jpg", antwoord: "" },
 
     /* ---------- RONDE 8 ---------- */
-    { id: "r8", type: "titel", titel: "Ronde 8", sub: "Kerst rond de wereld" },
+    { id: "r8", type: "titel", achtergrond: "fotos/gala-india.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
     { id: "r8q1", type: "keuze",
       vraag: "In welk land eten veel gezinnen met Kerstmis traditioneel bij KFC?",
       opties: ["Japan", "Zuid-Korea", "Verenigde Staten", "Australië"], juist: 0 },
@@ -207,7 +239,7 @@ window.QUIZ = {
       foto: "fotos/tussendoor8.jpg", antwoord: "" },
 
     /* ---------- RONDE 9 ---------- */
-    { id: "r9", type: "titel", titel: "Ronde 9", sub: "5 iconische foto's" },
+    { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "5 iconische foto's" },
     { id: "r9q1", type: "open", todo: true, vraag: "Naar welke artiest verwijst deze iconische foto?", foto: "fotos/ronde9-1.jpg", antwoord: "" },
     { id: "r9q2", type: "open", todo: true, vraag: "Aan welk iconisch hotel werd deze foto genomen?", foto: "fotos/ronde9-2.jpg", antwoord: "" },
     { id: "r9q3", type: "open", todo: true, vraag: "In welke stad werd deze foto genomen?", foto: "fotos/ronde9-3.jpg", antwoord: "" },
