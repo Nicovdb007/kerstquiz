@@ -316,11 +316,12 @@ const Screen = {
     clearInterval(this._show);
     const soft = isQ(it) && !s.board;
     const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
-    const show = u => { if (!u) { h.classList.remove("on"); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = () => h.classList.remove("on"); img.src = encodeURI(u); };
+    const hide = () => { if (!h.classList.contains("on")) return; h.style.opacity = getComputedStyle(h).opacity; h.classList.remove("on"); void h.offsetWidth; h.style.opacity = "0"; };
+    const show = u => { if (!u) { hide(); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.style.opacity = ""; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = hide; img.src = encodeURI(u); };
     const list = (QUIZ.diashow || []).filter(Boolean);
     if (it.type === "lobby" && !s.board && list.length > 1) {
       let k = 0; show(list[0]);
-      this._show = setInterval(() => { k = (k + 1) % list.length; h.classList.remove("on"); setTimeout(() => show(list[k]), 1200); }, 8000);
+      this._show = setInterval(() => { k = (k + 1) % list.length; hide(); setTimeout(() => show(list[k]), 1200); }, 8000);
       return;
     }
     h.classList.toggle("soft", soft);
