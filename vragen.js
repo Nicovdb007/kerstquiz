@@ -43,13 +43,14 @@ window.QUIZ = {
   diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
             "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg",
             "fotos/la-2025-lesarcs.jpg", "fotos/la-2012-ski-1.jpg", "fotos/la-2025-terras.jpg", "fotos/la-2012-ski-2.jpg",
-            "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
+            "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg",
+            "fotos/la-2012-stoeltjeslift.jpg", "fotos/Illya 1.jpeg"],   // bv. "fotos/opening.jpg": achtergrond van de wachtkamer, rondetitels en eindstand
                    // per rondetitel kan je ook een eigen foto zetten met foto: "fotos/..."
   vragen: [
 
     /* ---------- QUIZMASTER ---------- */
     { id: "qm", type: "intro", titel: "Nico", sub: "Uw quizmaster voor vanavond", extra: "Kapitein van de Kerstquiz · Les Arcs 2026",
-      foto: "fotos/hoofd-nico.png" },
+      foto: "fotos/kapitein-nico.jpg" },
 
     /* ---------- OPENING ---------- */
     { id: "c1", type: "collage", titel: "De rode loper ligt klaar", sub: "Onze sterren zijn gearriveerd",
@@ -69,7 +70,7 @@ window.QUIZ = {
     /* ---------- ONS HOTEL ---------- */
     { id: "hotel", type: "open", label: "Opwarmer 2",
       vraag: "Op deze foto staat ergens een hotel met aparte chalets. Hoe heet dat hotel?",
-      foto: "fotos/landschap-hotel.jpg", effect: "zoom", focus: "86% 55%", zoom: 2.4, duur: 25,
+      foto: "fotos/landschap-hotel.jpg", effect: "zoom", focus: "80% 60%", zoom: 1.6, heel: true, duur: 25,
       antwoord: "L'Aiguille Grive", ook: ["Aiguille Grive", "Chalets Hôtel Aiguille Grive", "Les Chalets de l'Aiguille Grive"], bevat: ["grive"],
       uitleg: "L'Aiguille Grive Chalets Hôtel in Arc 1800 (Charmettoger), genoemd naar de top Aiguille Grive (2732 m)." },
 
@@ -229,7 +230,7 @@ window.QUIZ = {
     /* ---------- PISTEPLAN ---------- */
     { id: "piste", type: "keuze", label: "Het pisteplan",
       vraag: "Welk dorp ligt volgens het pisteplan het laagst?",
-      foto: "fotos/pisteplan-lesarcs.jpg", effect: "puzzel", duur: 30, achtergrond: "fotos/pisteplan-paradiski.jpg",
+      foto: "fotos/pisteplan-lesarcs.jpg", effect: "puzzel", heel: true, duur: 30, achtergrond: "fotos/pisteplan-paradiski.jpg",
       opties: ["Vallandry", "Villaroger", "Montchavin", "Arc 1600"], juist: 1,
       uitleg: "Villaroger 1200 m · Montchavin 1250 m · Vallandry 1600 m · Arc 1600" },
 

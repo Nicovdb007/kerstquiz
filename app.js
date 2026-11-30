@@ -423,7 +423,7 @@ function fxTag(it) {
     for (let i = n - 1; i > 0; i--) { seed = (seed * 1664525 + 1013904223) >>> 0; const j = seed % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
     extra = `<div class="tiles">${order.map(o => `<i style="animation-delay:calc(${d} * ${o / n})"></i>`).join("")}</div>`;
   }
-  return `<div class="fx fx-${esc(fx)}" style="--d:${d};--f:${esc(it.focus || "50% 50%")};--z:${+it.zoom || 4}"><img src="${esc(encodeURI(it.foto))}" alt="">${extra}</div>`;
+  return `<div class="fx fx-${esc(fx)}${it.heel ? " heel" : ""}" style="--d:${d};--f:${esc(it.focus || "50% 50%")};--z:${+it.zoom || 4}"><img src="${esc(encodeURI(it.foto))}" alt="">${extra}</div>`;
 }
 function imgTag(src, cls) {
   return `<img class="${cls}" src="${esc(encodeURI(src))}" alt="" onerror="this.outerHTML='<div class=&quot;noimg&quot;>Foto ontbreekt<br><small>${esc(esc(src))}</small></div>'">`;
@@ -467,7 +467,7 @@ const Phone = {
   },
   body(it, s, pid, mine) {
     if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
-    if (it.type === "intro") return `<div class="card" style="text-align:center"><div class="lab">Applaus!</div><img src="${esc(encodeURI(it.foto || ""))}" alt="" style="width:120px;height:120px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 4px #d9b45a;object-fit:cover;background:none"><h2 style="font-size:28px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
+    if (it.type === "intro") return `<div class="card" style="text-align:center"><div class="lab">Applaus!</div><img src="${esc(encodeURI(it.foto || ""))}" alt="" style="width:120px;height:120px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 4px #d9b45a;object-fit:cover;object-position:50% 12%;background:none"><h2 style="font-size:28px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
