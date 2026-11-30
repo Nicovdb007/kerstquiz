@@ -177,7 +177,7 @@ window.QUIZ = {
       antwoorden: [[""], [""], [""], [""], [""]] },
 
     /* ---------- RONDE 5 ---------- */
-    { id: "r5", type: "titel", achtergrond: "fotos/Ann 1.jpeg", titel: "Ronde 5", sub: "Logo's herkennen" },
+    { id: "r5", type: "titel", achtergrond: "fotos/gala-everest.jpg", titel: "Ronde 5", sub: "Logo's herkennen" },
     { id: "r5q1", type: "meer", todo: true,
       vraag: "Van welke merken zie je hier 5 logo's?",
       foto: "fotos/ronde5.jpg",
@@ -222,10 +222,10 @@ window.QUIZ = {
     { id: "r6q5", type: "getal", eenheid: "cadeaus",
       vraag: "Je zingt 'The Twelve Days of Christmas' helemaal uit. Hoeveel cadeaus heb je dan in totaal gekregen?",
       antwoord: 364, uitleg: "Elke dag komen alle vorige cadeaus opnieuw: 1 + 3 + 6 + … + 78 = 364." },
-    { id: "r6q6", type: "getal", eenheid: "",
+    { id: "r6q6", type: "keuze",
       vraag: "In welk jaar werd deze foto in de stoeltjeslift van Les Arcs genomen?",
-      foto: "fotos/la-2012-stoeltjeslift.jpg", effect: "wazig", duur: 25,
-      antwoord: 2012, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
+      foto: "fotos/la-2012-stoeltjeslift.jpg",
+      opties: ["2008", "2010", "2012", "2014", "2016"], juist: 2, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
 
     /* ---------- PISTEPLAN ---------- */
     { id: "piste", type: "keuze", label: "Het pisteplan",

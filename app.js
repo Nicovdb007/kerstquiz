@@ -163,7 +163,7 @@ function answerText(it) {
 }
 function showAns(it, v) {
   if (v == null || v === "") return "";
-  if (it.type === "keuze") return "ABCD"[v] + ". " + (it.opties[v] ?? "");
+  if (it.type === "keuze") return "ABCDE"[v] + ". " + (it.opties[v] ?? "");
   if (it.type === "meer") return (v || []).map((x, i) => `${i + 1}. ${x || "–"}`).join("  ");
   if (it.type === "volgorde") return (v || []).map((x, i) => `${i + 1}. ${it.items[x]}`).join("  ");
   if (it.type === "lift" || it.type === "hockey") return typeof v === "number" ? secs(v) : "";
@@ -361,7 +361,7 @@ const Screen = {
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
-      body = `<div class="opts">${it.opties.map((o, i) => `<div class="opt ${s.phase === "reveal" ? (i === it.juist ? "right" : "wrong") : ""}"><span class="pk pk${i}">${"ABCD"[i]}</span><span>${esc(o)}</span>${s.phase === "reveal" ? `<span class="cnt">${counts[i]}</span>` : ""}</div>`).join("")}</div>`;
+      body = `<div class="opts">${it.opties.map((o, i) => `<div class="opt ${s.phase === "reveal" ? (i === it.juist ? "right" : "wrong") : ""}"><span class="pk pk${i}">${"ABCDE"[i]}</span><span>${esc(o)}</span>${s.phase === "reveal" ? `<span class="cnt">${counts[i]}</span>` : ""}</div>`).join("")}</div>`;
     }
     if (it.type === "lift") {
       const hs = it.hoofden || [];
@@ -490,7 +490,7 @@ const Phone = {
     if (it.type === "open") input = `<input id="a" value="${esc(v || "")}" placeholder="Jouw antwoord" autocomplete="off" enterkeyhint="send"><button class="pbtn" id="send">Verstuur</button>`;
     if (it.type === "getal") input = `<input id="a" inputmode="decimal" value="${esc(v ?? "")}" placeholder="Getal${it.eenheid ? " (" + esc(it.eenheid) + ")" : ""}"><button class="pbtn" id="send">Verstuur</button>`;
     if (it.type === "meer") input = `<div class="fields">${it.vakken.map((f, i) => `<label><span>${esc(f)}</span><input data-f="${i}" value="${esc((v || [])[i] || "")}" autocomplete="off"></label>`).join("")}</div><button class="pbtn" id="send">Verstuur</button>`;
-    if (it.type === "keuze") input = `<div class="popts">${it.opties.map((o, i) => `<button class="popt ${v === i ? "sel" : ""}" data-o="${i}"><span class="pk pk${i}">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+    if (it.type === "keuze") input = `<div class="popts">${it.opties.map((o, i) => `<button class="popt ${v === i ? "sel" : ""}" data-o="${i}"><span class="pk pk${i}">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
     if (it.type === "volgorde") input = `<div class="muted" style="font-size:15px">${esc(it.vraag.includes("hoog") ? "Bovenaan = eerste plaats." : "Bovenaan = eerste plaats.")} Schuif met de pijltjes.</div><ul class="ord" id="ord"></ul><button class="pbtn" id="send">Verstuur volgorde</button>`;
     return `<div class="card">${head}${input}<div class="status warn" id="stt"></div><div style="text-align:center;font-weight:800" id="ptmr"></div></div>`;
   },
