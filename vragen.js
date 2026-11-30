@@ -212,11 +212,23 @@ window.QUIZ = {
 
     /* ---------- RONDE 5 ---------- */
     { id: "r5", type: "titel", achtergrond: "fotos/gala-everest.jpg", titel: "Ronde 5", sub: "Logo's herkennen" },
-    { id: "r5q1", type: "meer", todo: true,
-      vraag: "Van welke merken zie je hier 5 logo's?",
-      foto: "fotos/ronde5.jpg",
-      vakken: ["1", "2", "3", "4", "5"],
-      antwoorden: [[""], [""], [""], [""], [""]] },
+    { id: "r5q1", type: "meer",
+      vraag: "Van welke merken zie je hier 10 logo's? Vul bij elk nummer de naam van het bedrijf in.",
+      foto: "fotos/ronde5-logos.jpg",
+      vakken: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+      antwoorden: [
+        ["Xbox", "X Box", "X-Box", "Microsoft Xbox"],
+        ["Rolex"],
+        ["Chevrolet", "Chevy"],
+        ["Calvin Klein", "CK"],
+        ["Bacardi", "Bacardí"],
+        ["PlayStation", "Play Station", "Sony PlayStation", "PS"],
+        ["History Channel", "History", "The History Channel"],
+        ["Adobe"],
+        ["Spotify"],
+        ["ING", "ING Bank"]
+      ],
+      uitleg: "1 punt per juist logo, dus maximaal 10 punten." },
 
     /* ---------- DOE-OPDRACHT: ZETELLIFT ---------- */
     { id: "lift1", type: "lift", label: "Doe-opdracht",
