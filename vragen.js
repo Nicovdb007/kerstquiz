@@ -61,22 +61,23 @@ window.QUIZ = {
 
     /* ---------- OPWARMER (voorbeeld fotoeffect) ---------- */
     { id: "t0", type: "open", label: "Opwarmer",
-      vraag: "In welke stad werd deze foto genomen?",
-      foto: "fotos/Ann 1.jpeg", effect: "zoom", focus: "32% 42%", zoom: 4, duur: 30,
-      achtergrond: "fotos/Ann 1.jpeg",
-      antwoord: "Dubai" },
+      vraag: "Van welk merk zijn de skibotten op de foto?",
+      foto: "fotos/tussen-skibotten.jpg", effect: "zoom", zoom: 3, duur: 30,
+      achtergrond: "fotos/tussen-skibotten.jpg",
+      antwoord: "Salomon", bevat: ["salomon"] },
 
     /* ---------- ONS HOTEL ---------- */
     { id: "hotel", type: "open", label: "Opwarmer 2",
-      vraag: "Op deze foto staat ons hotel: de aparte chalets rechts. Hoe heet het?",
+      vraag: "Op deze foto staat ergens een hotel met aparte chalets. Hoe heet dat hotel?",
       foto: "fotos/landschap-hotel.jpg", effect: "zoom", focus: "86% 55%", zoom: 2.4, duur: 25,
       antwoord: "L'Aiguille Grive", ook: ["Aiguille Grive", "Chalets Hôtel Aiguille Grive", "Les Chalets de l'Aiguille Grive"], bevat: ["grive"],
-      uitleg: "L'Aiguille Grive Chalets Hôtel in Arc 1800 (Charmettoger), genoemd naar de top Aiguille Grive (2732 m). We waren er al eens eerder!" },
+      uitleg: "L'Aiguille Grive Chalets Hôtel in Arc 1800 (Charmettoger), genoemd naar de top Aiguille Grive (2732 m)." },
 
     /* ---------- TUSSENDOORVRAAG 1 ---------- */
-    { id: "t1", type: "open", label: "Tussendoorvraag 1", todo: true,
-      vraag: "Van welk merk is de skijas van de persoon links op de foto?",
-      foto: "fotos/tussendoor1.jpg", antwoord: "" },
+    { id: "t1", type: "open", label: "Tussendoorvraag 1",
+      vraag: "Wie is de man rechts op de foto?",
+      foto: "fotos/tussen-kums.jpg",
+      antwoord: "Sven Kums", ook: ["Kums"], bevat: ["kums"] },
 
     /* ---------- RONDE 1 ---------- */
     { id: "r1", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 1", sub: "5 vragen en 1 rode draad" },
@@ -101,9 +102,11 @@ window.QUIZ = {
       uitleg: "Rudolph, Cupid, Comet, Dancer en Donder trekken de slee van de Kerstman." },
 
     /* ---------- TUSSENDOORVRAAG 2 ---------- */
-    { id: "t2", type: "open", label: "Tussendoorvraag 2", todo: true,
-      vraag: "In welke winkel werd deze foto genomen?",
-      foto: "fotos/tussendoor2.jpg", antwoord: "" },
+    { id: "t2", type: "open", label: "Tussendoorvraag 2",
+      vraag: "Wie is de huidige CEO van de Proximus Groep?",
+      foto: "fotos/tussen-proximus.jpg",
+      antwoord: "Stijn Bijnens", bevat: ["bijnens"],
+      uitleg: "De CEO van de Proximus Groep is Stijn Bijnens. Hij trad op 1 september 2025 aan als opvolger van Guillaume Boutin." },
 
     /* ---------- RONDE 2 ---------- */
     { id: "r2", type: "titel", achtergrond: "fotos/gala-paleis.jpg", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
@@ -128,9 +131,10 @@ window.QUIZ = {
       uitleg: "Arc 1600, Arc 1800, Arc 1950, Arc 2000 en Bourg-Saint-Maurice: allemaal Les Arcs." },
 
     /* ---------- TUSSENDOORVRAAG 3 ---------- */
-    { id: "t3", type: "open", label: "Tussendoorvraag 3", todo: true,
-      vraag: "Wie is de loper rechts op de foto?",
-      foto: "fotos/tussendoor3.jpg", antwoord: "" },
+    { id: "t3", type: "open", label: "Tussendoorvraag 3",
+      vraag: "Welke inwoner van Nukerke geeft hier een kus aan meter Marie-Jeanne?",
+      foto: "fotos/tussen-tartufo.jpg",
+      antwoord: "Donaat Deriemaeker", bevat: ["deriemaeker"] },
 
     /* ---------- RONDE 3 ---------- */
     { id: "r3", type: "titel", achtergrond: "fotos/Elias 2.jpeg", titel: "Ronde 3", sub: "2026 in het nieuws · meerkeuze" },
@@ -157,9 +161,11 @@ window.QUIZ = {
       opties: ["Zwitserland", "De Franse Alpen", "Zweden", "Oostenrijk"], juist: 1 },
 
     /* ---------- TUSSENDOORVRAAG 4 ---------- */
-    { id: "t4", type: "open", label: "Tussendoorvraag 4", todo: true,
-      vraag: "Op welke iconische beklimming werd deze foto genomen?",
-      foto: "fotos/tussendoor4.jpg", antwoord: "" },
+    { id: "t4", type: "open", label: "Tussendoorvraag 4",
+      vraag: "In welk skigebied werd deze foto genomen?",
+      foto: "fotos/tussen-tonale.jpg",
+      antwoord: "Tonale", ook: ["Passo del Tonale", "Ponte di Legno", "Ponte di Legno - Tonale"], bevat: ["tonale"],
+      uitleg: "Skigebied Ponte di Legno - Tonale ligt tussen Valle Camonica (Lombardije) en Val di Sole (Trentino) in Italië. Het bestaat uit drie met elkaar verbonden dorpen rond de Passo del Tonale. Foto onderaan de zwarte piste van de Passo Presena (3000 meter)." },
 
     /* ---------- RONDE 4 ---------- */
     { id: "r4", type: "titel", achtergrond: "fotos/gala-dubai.jpg", titel: "Ronde 4", sub: "Wie zie je hier?" },
@@ -191,9 +197,11 @@ window.QUIZ = {
       ] },
 
     /* ---------- TUSSENDOORVRAAG 5 ---------- */
-    { id: "t5", type: "open", label: "Tussendoorvraag 5", todo: true,
-      vraag: "Op welk marktplein werd deze foto genomen?",
-      foto: "fotos/tussendoor5.jpg", antwoord: "" },
+    { id: "t5", type: "open", label: "Tussendoorvraag 5",
+      vraag: "Welk merk van bier werd op deze plaats het meeste gedronken?",
+      foto: "fotos/tussen-akbuk.jpg",
+      antwoord: "Efes", ook: ["Efes Pilsen"], bevat: ["efes"],
+      uitleg: "Efes Pilsen is een Turks biermerk van Efes Beverage Group, onderdeel van de Turkse Anadolu Group. Het wordt sinds 1969 gebrouwen in İzmir, maar dankt zijn naam aan de nabijgelegen stad Efeze." },
 
     /* ---------- RONDE 6 ---------- */
     { id: "r6", type: "titel", achtergrond: "fotos/la-2025-lesarcs.jpg", titel: "Ronde 6", sub: "Schatten · wie het dichtst zit, wint" },
@@ -244,9 +252,11 @@ window.QUIZ = {
       antwoord: 7, uitleg: "Ongeveer 7 km, met zo'n 2000 m hoogteverschil: van 3226 m tot 1200 m." },
 
     /* ---------- TUSSENDOORVRAAG 6 ---------- */
-    { id: "t6", type: "open", label: "Tussendoorvraag 6", todo: true,
-      vraag: "Waar werd deze iconische foto genomen?",
-      foto: "fotos/tussendoor6.jpg", antwoord: "" },
+    { id: "t6", type: "open", label: "Tussendoorvraag 6",
+      vraag: "Welke bekende artiest trad op in de tuin van de Holstraat?",
+      foto: "fotos/tussen-stash.jpg",
+      antwoord: "Stash", ook: ["Gunther Verspecht"], bevat: ["verspecht", "stash"],
+      uitleg: "Gunther Verspecht is de frontman, zanger en gitarist van de Belgische rockband Stash, in 1997 opgericht in Opwijk. Hij woont in Merchtem en brak door met singles als 'Sadness' (2004) en 'I need a woman' (2006). Hij trad op op het 20-jarig jubileum van Ann en Nico." },
 
     /* ---------- RONDE 7 ---------- */
     { id: "r7", type: "titel", achtergrond: "fotos/la-2025-piste.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
