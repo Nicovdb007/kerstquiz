@@ -324,9 +324,18 @@ window.QUIZ = {
       hoofden: ["fotos/hoofd-kato.png", "fotos/hoofd-3117.png", "fotos/hoofd-ann.png", "fotos/hoofd-dame.png", "fotos/hoofd-elias.png"] },
 
     /* ---------- TUSSENDOORVRAAG 7 ---------- */
-    { id: "t7", type: "open", label: "Tussendoorvraag 7", todo: true,
-      vraag: "Op welk eiland werd deze foto genomen?",
-      foto: "fotos/tussendoor7.jpg", antwoord: "" },
+    { id: "t7", type: "meer", label: "Tussendoorvraag 7",
+      vraag: "Naar welke filmpersonages verwijzen deze 4 foto's? Vul bij elk nummer de naam van het personage in.",
+      foto: "fotos/t7-films.jpg",
+      vakken: ["1", "2", "3", "4"],
+      antwoorden: [
+        ["John Rambo", "Rambo"],
+        ["Maverick", "Pete Mitchell", "Pete Maverick Mitchell"],
+        ["Lara Croft", "Croft"],
+        ["Terminator", "The Terminator", "T-800", "T 800", "T800"]
+      ],
+      bevat: [["rambo"], ["maverick", "mitchell"], ["croft"], ["terminator", "t800"]],
+      uitleg: "1 punt per juist personage, dus maximaal 4 punten." },
 
     /* ---------- RONDE 8 ---------- */
     { id: "r8", type: "titel", achtergrond: "fotos/la-2025-avond.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
@@ -347,21 +356,40 @@ window.QUIZ = {
       opties: ["Zweden", "Noorwegen", "Finland", "IJsland"], juist: 2 },
 
     /* ---------- TUSSENDOORVRAAG 8 ---------- */
-    { id: "t8", type: "open", label: "Tussendoorvraag 8", todo: true,
-      vraag: "In welke dansgelegenheid werd deze foto genomen?",
-      foto: "fotos/tussendoor8.jpg", antwoord: "" },
+    { id: "t8", type: "meer", label: "Tussendoorvraag 8",
+      vraag: "Welke 2 familieleden zien we op deze 2 klasfoto's? Vul bij elk nummer de naam in.",
+      foto: "fotos/t8-klasfotos.jpg",
+      vakken: ["Foto 1", "Foto 2"],
+      antwoorden: [["Illya", "Ilya", "Ilia"], ["Bharat", "Barat"]],
+      bevat: [["ilya", "illya"], ["barat", "bharat"]],
+      uitleg: "Op foto 1 staat Illya, op foto 2 Bharat." },
 
     /* ---------- RONDE 9 ---------- */
     { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "5 iconische foto's" },
-    { id: "r9q1", type: "open", vraag: "Uit welke legendarische show komt deze foto?",
+    { id: "r9q1", type: "open", vraag: "Uit welke legendarische show lijkt deze foto te komen?",
       foto: "fotos/Guitar man.png", effect: "spot", duur: 25,
       antwoord: "Elvis '68 Comeback Special", ook: ["68 Comeback Special", "Comeback Special", "Elvis Comeback Special"], bevat: ["comeback"],
-      uitleg: "De openingsscène 'Trouble / Guitar Man' van Elvis' '68 Comeback Special (NBC, 1968): rode sjaal, rode gitaar en een wand vol gitaristen-silhouetten." },
-    { id: "r9q2", type: "open", todo: true, vraag: "Aan welk iconisch hotel werd deze foto genomen?", foto: "fotos/ronde9-2.jpg", antwoord: "" },
-    { id: "r9q3", type: "open", todo: true, vraag: "In welke stad werd deze foto genomen?", foto: "fotos/ronde9-3.jpg", antwoord: "" },
+      uitleg: "Dit lijkt op de openingsscène Guitar Man van Elvis' legendarische '68 Comeback Special." },
+    { id: "r9q2", type: "open", vraag: "Welk huidig Belgisch bedrijf schreef in 1957 Europese winkelgeschiedenis?",
+      foto: "fotos/r9-delhaize-opening.jpg",
+      antwoord: "Delhaize", ook: ["Delhaize Le Lion", "Ahold Delhaize"], bevat: ["delhaize"],
+      uitleg: "Op 18 december 1957 opende Delhaize aan het Flageyplein in Brussel een revolutionaire supermarkt van 400 m² met maar liefst 4.000 producten. Klanten konden er zelf hun winkelkar vullen en zelfs voorverpakt vers vlees kopen." },
+    { id: "r9q3", type: "volgorde",
+      vraag: "Zet deze gebeurtenissen in chronologische volgorde, van oud naar nieuw.",
+      foto: "fotos/r9-delhaize-gevel.jpg",
+      items: ["Piggly Wiggly introduceert zelfbediening in Memphis",
+              "Migros opent een zelfbedieningswinkel in Zürich",
+              "Albert Heijn opent zijn eerste zelfbedieningszaak in Schiedam",
+              "Delhaize opent in Elsene een supermarkt met volledige zelfbediening, ook voor voorverpakt vlees",
+              "GB opent zijn eerste supermarkt op de Antwerpse Luchtbal"],
+      uitleg: "1916 · 1948 · 1952 · 1957 · 1958" },
     { id: "r9q4", type: "open", vraag: "In welk skigebied werd deze iconische foto genomen?", foto: "fotos/les arcs 1.jpeg",
       antwoord: "Les Arcs", ook: ["Arc 1800", "Les Arcs 1800"], bevat: ["arcs"] },
-    { id: "r9q5", type: "open", todo: true, vraag: "In welke badplaats werd deze foto genomen?", foto: "fotos/ronde9-5.jpg", antwoord: "" },
+    { id: "r9q5", type: "keuze",
+      vraag: "In 1937 introduceerde de Amerikaanse supermarktuitbater Sylvan Goldman het winkelkarretje. Voor zijn uitvinding liet hij zich inspireren door een alledaags voorwerp. Welk voorwerp was dat?",
+      foto: "fotos/r9-winkelkar.jpg",
+      opties: ["Strijkplank", "Opvouwbare stoel", "De trommel van een wasmachine", "Kinderfietsje"], juist: 1,
+      uitleg: "Goldman merkte dat zijn klanten stopten met winkelen zodra hun mandje te zwaar werd. Hij zette wieltjes en twee boodschappenmandjes op een opvouwbare stoel. Klanten waren eerst niet enthousiast, dus huurde hij mensen in die met karretjes door zijn winkel liepen om anderen te overtuigen. Uiteindelijk werd het een wereldwijd succes." },
 
     /* ---------- EINDSTAND ---------- */
     { id: "slot", type: "slot", titel: "De resultaten" }

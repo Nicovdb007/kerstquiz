@@ -113,7 +113,7 @@ function autoPts(it, pid, ans) {
   const v = a.v;
   switch (it.type) {
     case "open": return matches(v, [it.antwoord, ...(it.ook || [])], it.bevat) ? (it.punten || 1) : 0;
-    case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc) ? 1 : 0), 0);
+    case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc, (it.bevat || [])[i]) ? 1 : 0), 0);
     case "keuze": return v === it.juist ? (it.punten || 1) : 0;
     case "volgorde": return Array.isArray(v) ? v.reduce((s, x, i) => s + (x === i ? 1 : 0), 0) : 0;
     case "hockey":
