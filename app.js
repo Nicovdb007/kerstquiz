@@ -257,7 +257,50 @@ store.on(G, d => { S = d || {}; view && view.update(); });
 setInterval(() => view && view.tick && view.tick(), 250);
 
 /* ================= decor ================= */
+// ---------- kerstsfeer: besneeuwde kerstbomen, aangroeiende sneeuwlaag, warme lichtjes, kerstballen ----------
+let _treeId = 0;
+function treeSVG(lights = true) {
+  const id = "tr" + (++_treeId), tiers = [[30, 92, 26], [62, 140, 42], [100, 192, 60], [140, 246, 78], [182, 300, 94]];
+  const tier = ([top, bot, w], k) => {
+    const h = bot - top, j = w / 3;
+    const branch = `M100 ${top - 22} L${100 - w} ${bot} q${j * .5} -10 ${j} 0 q${j * .5} -12 ${j} -2 q${j * .5} -10 ${j} 0 L100 ${bot - 6} L${100 + w - 3 * j} ${bot} q${j * .5} -10 ${j} 0 q${j * .5} -12 ${j} -2 q${j * .5} -10 ${j} 0 Z`;
+    const sw = w * .48, sb = top - 22 + h * .46;
+    const snow = `M100 ${top - 24} L${100 - sw - 6} ${sb} q${sw * .22} 12 ${sw * .4} 2 q${sw * .25} 14 ${sw * .5} 4 q${sw * .28} 12 ${sw * .52} 0 q${sw * .3} 14 ${sw * .52} 2 q${sw * .25} 12 ${sw * .4 + 6} -6 Z`;
+    return `<path d="${branch}" fill="url(#${id}g)"/><path d="${snow}" fill="url(#${id}s)"/>` +
+      `<ellipse cx="${100 - w + 10}" cy="${bot - 3}" rx="12" ry="5" fill="#fff"/><ellipse cx="${100 + w - 10}" cy="${bot - 3}" rx="12" ry="5" fill="#f3f7ff"/>`;
+  };
+  let seed = _treeId * 977; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const deco = lights ? Array.from({ length: 16 }, (_, i) => { const t = tiers[1 + (i % 4)], y = t[0] + (t[1] - t[0]) * (.45 + rnd() * .45), half = (t[2] * ((y - t[0] + 22) / (t[1] - t[0] + 22))) * .82, x = 100 + (rnd() * 2 - 1) * half;
+    return i % 3 === 0 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="url(#${id}b)"/><circle cx="${(x - 2.5).toFixed(1)}" cy="${(y - 2.5).toFixed(1)}" r="2" fill="#fff" opacity=".8"/>` : `<circle class="tw" style="animation-delay:-${(rnd() * 3).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#ffe7a6"/>`; }).join("") : "";
+  return `<svg viewBox="0 0 200 330" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#0d3a26"/><stop offset=".55" stop-color="#1c5c3c"/><stop offset="1" stop-color="#0a2c1d"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e2f3"/></linearGradient>
+    <radialGradient id="${id}b" cx=".35" cy=".35"><stop offset="0" stop-color="#ff6b7d"/><stop offset=".6" stop-color="#c3122c"/><stop offset="1" stop-color="#6d0818"/></radialGradient></defs>
+    <rect x="90" y="292" width="20" height="38" fill="#3b2417"/>${tiers.map(tier).join("")}${deco}
+    <path class="star" d="M100 -2 l5.5 12 13 1.2 -10 8.6 3 12.8 -11.5 -6.8 -11.5 6.8 3 -12.8 -10 -8.6 13 -1.2z" transform="translate(0,2) scale(1)" fill="#f3dc9a"/></svg>`;
+}
+function xmasDecor(kind) {
+  const x = document.createElement("div"); x.className = "xmas " + kind;
+  const big = kind === "screen";
+  const bokeh = big ? Array.from({ length: 16 }, (_, i) => `<i class="bk" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(10 + Math.random() * 70).toFixed(1)}%;--s:${(30 + Math.random() * 90).toFixed(0)}px;--d:${(5 + Math.random() * 7).toFixed(1)}s;animation-delay:-${(Math.random() * 8).toFixed(1)}s;--c:${["255,214,140", "255,190,120", "255,120,110", "255,240,200"][i % 4]}"></i>`).join("") : "";
+  const balls = big ? [[19, 7, "r"], [23, 12, "g"], [27, 5, "r"], [71, 6, "g"], [75, 11, "r"], [79, 4, "g"]].map(([l, len, c], i) => `<i class="bal ${c}" style="left:${l}%;--len:${len}vh;animation-delay:-${i * .7}s"><b></b></i>`).join("") : "";
+  const trees = big ? `<div class="tree t1">${treeSVG()}</div><div class="tree t2">${treeSVG(false)}</div><div class="tree t3">${treeSVG()}</div><div class="tree t4">${treeSVG(false)}</div>`
+    : `<div class="tree t1">${treeSVG()}</div><div class="tree t3">${treeSVG()}</div>`;
+  x.innerHTML = `${bokeh}${balls}${trees}<div class="drift"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><defs><linearGradient id="drg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef3fb"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient></defs>
+    <path d="M0 40 Q 60 10 120 32 T 240 28 T 380 36 T 520 22 T 660 34 T 800 20 T 920 30 T 1000 24 V100 H0 Z" fill="url(#drg)"/><path d="M0 40 Q 60 10 120 32 T 240 28 T 380 36 T 520 22 T 660 34 T 800 20 T 920 30 T 1000 24" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/></svg><i class="glit"></i></div>`;
+  document.body.prepend(x);
+  // de sneeuwlaag groeit langzaam aan (tot een maximum), en blijft groeien over het hele spel
+  const t0 = Date.now(), min = big ? 2.2 : 1.6, max = big ? 10 : 7, dur = 25 * 60 * 1000;
+  const grow = () => { const p = Math.min(1, (Date.now() - t0) / dur); x.style.setProperty("--dh", (min + (max - min) * Math.sqrt(p)).toFixed(2) + "vh"); };
+  grow(); setInterval(grow, 4000);
+}
+function lightSnow() {
+  const f = document.createElement("div"); f.className = "flakes";
+  f.innerHTML = Array.from({ length: 26 }, () => { const depth = Math.random(), size = 2 + depth * 6;
+    return `<i class="s" style="left:${Math.random() * 100}%;--sz:${size.toFixed(1)}px;--op:${(0.35 + depth * 0.5).toFixed(2)};--amp:${(10 + Math.random() * 30).toFixed(0)}px;--bl:0px;animation-duration:${(10 + (1 - depth) * 14).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s"><b style="animation-duration:${(3 + Math.random() * 4).toFixed(1)}s"></b></i>`; }).join("");
+  document.body.prepend(f);
+}
 function decor() {
+  xmasDecor("screen");
   // --- vallende sneeuw en glinsters: elk deeltje een eigen grootte, snelheid, diepte en wiegbeweging
   const f = document.createElement("div"); f.className = "flakes";
   const N = 70;
@@ -447,7 +490,8 @@ const Screen = {
     if (r === 0) {
       const rnd = k => { let x = Math.sin(k * 99.13) * 43758.5453; return x - Math.floor(x); };
       return `${title}<p class="fsub">Wie wordt de Master van de Kerstquiz?</p><div class="dance">${t.map((p, i) => { const v = n => `${Math.round(4 + rnd(i * 7 + n) * 80)}vw`, w = n => `${Math.round(18 + rnd(i * 11 + n) * 55)}vh`;
-        return `<div class="dancer" style="--ax:${v(1)};--ay:${w(1)};--bx:${v(2)};--by:${w(2)};--cx:${v(3)};--cy:${w(3)};--dx:${v(4)};--dy:${w(4)};--t:${(6 + rnd(i) * 4).toFixed(1)}s;--dl:-${(rnd(i + 3) * 6).toFixed(1)}s">${avatar(p.name, "big")}<span>${esc(p.name)}</span></div>`; }).join("")}</div>`;
+        const st = `--ax:${v(1)};--ay:${w(1)};--bx:${v(2)};--by:${w(2)};--cx:${v(3)};--cy:${w(3)};--dx:${v(4)};--dy:${w(4)};--t:${(6 + rnd(i) * 4).toFixed(1)}s;--pd:${(0.6 + i * 0.55).toFixed(2)}s;--gc:${["#c3122c", "#1c5c3c", "#b8862f", "#2a4fa0"][i % 4]}`;
+        return `<div class="gift" style="${st}"><i class="lid"></i><i class="box"></i></div><div class="dancer" style="${st}"><div class="in">${avatar(p.name, "big")}<span>${esc(p.name)}</span></div></div>`; }).join("")}</div>`;
     }
     if (r <= G) {
       const shown = P.groups.slice(0, r).reverse();
@@ -457,7 +501,7 @@ const Screen = {
     if (newest === 1) setTimeout(() => { const cv = $("#fw"); if (cv) fireworks(cv); }, 50);
     const pod = place => { const ps = P.top.filter(p => p.rank === place), vis = open.includes(place);
       return `<div class="pod p${place} ${vis ? "" : "wait"} ${place === newest ? "nw" : ""}"><div class="who">${vis ? `${place === 1 ? `<b class="master big">Master</b>` : ""}<div class="avs">${ps.map(p => avatar(p.name, "big")).join("")}</div><div class="nm">${ps.map(p => esc(p.name)).join(" & ")}</div><div class="sc">${ps.length ? ps[0].score + " punten" : ""}</div>` : ""}</div><div class="blk">${place}</div></div>`; };
-    return `${newest === 1 ? `<canvas id="fw" class="fw"></canvas>` : ""}${title}<div class="podium">${pod(2)}${pod(1)}${pod(3)}</div>`;
+    return `${newest === 1 ? `<canvas id="fw" class="fw"></canvas>` : ""}${title}<div class="podwrap"><div class="ptree l">${treeSVG()}</div><div class="podium">${pod(2)}${pod(1)}${pod(3)}</div><div class="ptree r">${treeSVG()}</div><div class="pgifts"><i style="--gc:#c3122c"></i><i style="--gc:#1c5c3c"></i><i style="--gc:#b8862f"></i><i style="--gc:#2a4fa0"></i></div></div>`;
   }
 };
 const it0 = () => FULL.find(x => x.type === "slot") || {};
@@ -481,7 +525,7 @@ const Phone = {
   key: "", order: null,
   pidKey: "kq_pid_" + (CFG.SPEL || "kerst2026"),
   pid() { return store.mode === "test" ? ss.get(this.pidKey) : (ls.get(this.pidKey) || ss.get(this.pidKey)); },
-  init() { app.innerHTML = `<div class="phone" id="ph"></div>`; },
+  init() { lightSnow(); xmasDecor("phone"); app.innerHTML = `<div class="phone" id="ph"></div>`; },
   update() {
     const pid = this.pid();
     if (!pid || !(S.players || {})[pid]) return this.join();
