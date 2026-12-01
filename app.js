@@ -282,16 +282,41 @@ function xmasDecor(kind) {
   const x = document.createElement("div"); x.className = "xmas " + kind;
   const big = kind === "screen";
   const bokeh = big ? Array.from({ length: 16 }, (_, i) => `<i class="bk" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(10 + Math.random() * 70).toFixed(1)}%;--s:${(30 + Math.random() * 90).toFixed(0)}px;--d:${(5 + Math.random() * 7).toFixed(1)}s;animation-delay:-${(Math.random() * 8).toFixed(1)}s;--c:${["255,214,140", "255,190,120", "255,120,110", "255,240,200"][i % 4]}"></i>`).join("") : "";
-  const balls = big ? [[19, 7, "r"], [23, 12, "g"], [27, 5, "r"], [71, 6, "g"], [75, 11, "r"], [79, 4, "g"]].map(([l, len, c], i) => `<i class="bal ${c}" style="left:${l}%;--len:${len}vh;animation-delay:-${i * .7}s"><b></b></i>`).join("") : "";
+  const balls = big ? [19, 23, 27, 60, 64, 68].map((l, i) => `<i class="bal" style="left:${l}%;animation-delay:-${i * .7}s"><b></b></i>`).join("") : "";
   const trees = big ? `<div class="tree t1">${treeSVG()}</div><div class="tree t2">${treeSVG(false)}</div><div class="tree t3">${treeSVG()}</div><div class="tree t4">${treeSVG(false)}</div>`
     : `<div class="tree t1">${treeSVG()}</div><div class="tree t3">${treeSVG()}</div>`;
   x.innerHTML = `${bokeh}${balls}${trees}<div class="drift"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><defs><linearGradient id="drg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef3fb"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient></defs>
     <path d="M0 40 Q 60 10 120 32 T 240 28 T 380 36 T 520 22 T 660 34 T 800 20 T 920 30 T 1000 24 V100 H0 Z" fill="url(#drg)"/><path d="M0 40 Q 60 10 120 32 T 240 28 T 380 36 T 520 22 T 660 34 T 800 20 T 920 30 T 1000 24" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/></svg><i class="glit"></i></div>`;
   document.body.prepend(x);
+  if (big) { window.__xmasTheme = k => { if (x.dataset.theme == k) return; x.dataset.theme = k; ballTheme(x, k); }; window.__xmasTheme(0); }
   // de sneeuwlaag groeit langzaam aan (tot een maximum), en blijft groeien over het hele spel
   const t0 = Date.now(), min = big ? 2.2 : 1.6, max = big ? 10 : 7, dur = 25 * 60 * 1000;
   const grow = () => { const p = Math.min(1, (Date.now() - t0) / dur); x.style.setProperty("--dh", (min + (max - min) * Math.sqrt(p)).toFixed(2) + "vh"); };
   grow(); setInterval(grow, 4000);
+}
+// kerstballen per ronde: echte uitgeknipte ballen (fotos/bal-1..8.png) in telkens andere kleuren, plus getekende ballen
+const BAL = n => `fotos/bal-${n}.png`;
+const KLEUR = { rood: "none", blauw: "hue-rotate(215deg) saturate(1.1)", groen: "hue-rotate(115deg) saturate(.9) brightness(.95)", paars: "hue-rotate(275deg)", goud: "hue-rotate(38deg) saturate(.75) brightness(1.25)", zilver: "grayscale(1) brightness(1.45) contrast(1.05)", roze: "hue-rotate(320deg) saturate(.7) brightness(1.35)" };
+const THEMAS = [
+  [["1", "rood"], ["g", ""], ["4", "rood"], ["2", "rood"], ["g", ""], ["5", "rood"]],
+  [["6", "goud"], ["1", "rood"], ["7", "goud"], ["3", "rood"], ["8", "goud"], ["2", "rood"]],
+  [["1", "blauw"], ["4", "zilver"], ["2", "blauw"], ["5", "zilver"], ["3", "blauw"], ["6", "zilver"]],
+  [["7", "groen"], ["g", ""], ["8", "groen"], ["1", "goud"], ["2", "groen"], ["g", ""]],
+  [["3", "paars"], ["6", "zilver"], ["4", "paars"], ["1", "paars"], ["7", "zilver"], ["5", "paars"]],
+  [["2", "rood"], ["3", "rood"], ["1", "rood"], ["2", "rood"], ["3", "rood"], ["1", "rood"]],
+  [["5", "goud"], ["6", "goud"], ["g", ""], ["7", "goud"], ["8", "goud"], ["g", ""]],
+  [["1", "rood"], ["4", "zilver"], ["2", "rood"], ["6", "zilver"], ["3", "rood"], ["5", "zilver"]],
+  [["1", "blauw"], ["2", "goud"], ["3", "groen"], ["4", "paars"], ["5", "rood"], ["6", "roze"]],
+  [["2", "goud"], ["1", "rood"], ["3", "goud"], ["2", "rood"], ["1", "goud"], ["3", "rood"]]];
+function ballTheme(x, k) {
+  const th = THEMAS[k % THEMAS.length], lens = [[7, 12, 5, 6, 11, 4], [10, 5, 13, 4, 9, 7], [6, 9, 4, 12, 5, 10]][k % 3], sizes = [1, .8, 1.15, .9, 1.2, .85];
+  x.querySelectorAll(".bal").forEach((el, i) => {
+    const [img, kl] = th[i], b = el.firstElementChild;
+    el.style.setProperty("--len", lens[i] + "vh"); el.style.setProperty("--sc", sizes[(i + k) % 6]);
+    el.classList.toggle("img", img !== "g"); el.classList.toggle("g", img === "g");
+    b.style.backgroundImage = img === "g" ? "" : `url("${BAL(img)}"),radial-gradient(circle at 35% 30%,#ff7b8a,#c3122c 55%,#5d0614)`; b.style.filter = img === "g" ? "" : (KLEUR[kl] || "none");
+    el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+  });
 }
 function lightSnow() {
   const f = document.createElement("div"); f.className = "flakes";
@@ -369,24 +394,71 @@ function decor() {
 /* ================= TV-SCHERM ================= */
 const Screen = {
   key: "",
-  init() { decor(); app.innerHTML = `<div class="screen"><div class="top"><div class="brand">${esc(QUIZ.titel)}<small>${esc(QUIZ.ondertitel)}</small></div><div class="badge hide" id="badge"></div></div><div class="stage" id="stage"></div><div class="foot" id="foot"></div></div>`; },
+  init() { decor();
+    if (FULL.some(x => x.audio)) { const n = document.createElement("button"); n.id = "snd"; n.textContent = "🔊 Klik hier eenmaal om het geluid aan te zetten"; document.body.append(n);
+      const un = () => { if (!this._au) this._au = new Audio(); const a = this._au; a.muted = true; a.play().catch(() => {}).finally(() => { a.pause(); a.muted = false; }); n.classList.add("hide"); this._pn = null; this.update(); };
+      n.onclick = un; document.addEventListener("click", un, { once: true }); }
+    app.innerHTML = `<div class="screen"><div class="top"><div class="brand">${esc(QUIZ.titel)}<small>${esc(QUIZ.ondertitel)}</small></div><div class="badge hide" id="badge"></div></div><div class="stage" id="stage"></div><div class="foot" id="foot"></div></div>`; },
   update() {
     const s = st(), it = cur();
     const ans = (S.answers || {})[it.id] || {};
     const key = [s.idx, s.phase, s.board, s.reveal, it.type === "slot" || s.board || s.phase === "reveal" ? JSON.stringify(totals().map(t => t.score)) : "", it.type === "lobby" ? players().length : "", s.phase === "reveal" ? JSON.stringify(S.override?.[it.id] || {}) + JSON.stringify(ans) : ""].join("|");
     const badge = $("#badge");
     badge.classList.toggle("hide", !isQ(it)); badge.textContent = it._label || "";
-    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); if (window.__setBackdrop) window.__setBackdrop(s.idx || 0); }
+    if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); if (window.__setBackdrop) window.__setBackdrop(s.idx || 0);
+      if (window.__xmasTheme) window.__xmasTheme(FULL.slice(0, (s.idx || 0) + 1).filter(x => x.type === "titel").length);
+      if (it.type === "slot" && !(s.reveal || 0)) this.wander(); }
+    this.sound(it, s);
     this.footer(it, s, ans);
     const ll = $("#liftlist");
     if (ll) { const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v); ll.innerHTML = rows.map((x, i) => `<span class="chip ${i === 0 ? "ok" : ""}">${avatar(x.n)}${i + 1}. ${esc(x.n)} · ${secs(x.v)}</span>`).join(""); }
+  },
+  // hoofden zwerven traag in willekeurige richtingen over het hele scherm, tot de quizmaster verder klikt
+  wander() {
+    cancelAnimationFrame(this._wf);
+    const els = [...document.querySelectorAll(".dancer")], W = innerWidth, H = innerHeight, t0 = performance.now();
+    const num = (el, p, unit) => parseFloat(getComputedStyle(el).getPropertyValue(p)) / 100 * unit;
+    const ds = els.map((el, i) => ({ el, x: num(el, "--ax", W), y: num(el, "--ay", H), a: Math.random() * Math.PI * 2, sp: W * (.035 + Math.random() * .03), turn: 0, start: (parseFloat(getComputedStyle(el).getPropertyValue("--pd")) + 1.1) * 1000, ph: Math.random() * 6 }));
+    let last = t0;
+    const step = now => {
+      if (!els.length || !els[0].isConnected) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      for (const d of ds) {
+        if (now - t0 < d.start) { d.el.style.transform = `translate(${d.x}px,${d.y}px)`; continue; }
+        const sz = d.el.offsetWidth || 120, sh = d.el.offsetHeight || 150;
+        d.turn += (Math.random() - .5) * 2.2 * dt; d.turn *= .985; d.a += d.turn * dt * 2.5;
+        d.x += Math.cos(d.a) * d.sp * dt; d.y += Math.sin(d.a) * d.sp * dt;
+        if (d.x < 10) { d.x = 10; d.a = Math.PI - d.a; } if (d.x > W - sz - 10) { d.x = W - sz - 10; d.a = Math.PI - d.a; }
+        if (d.y < H * .1) { d.y = H * .1; d.a = -d.a; } if (d.y > H - sh - H * .06) { d.y = H - sh - H * .06; d.a = -d.a; }
+        const wob = Math.sin(now / 900 + d.ph) * 8;
+        d.el.style.transform = `translate(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px) rotate(${wob.toFixed(1)}deg)`;
+      }
+      this._wf = requestAnimationFrame(step);
+    };
+    this._wf = requestAnimationFrame(step);
+  },
+  // muziekfragmenten: de quizmaster start/stopt, de tv speelt af (vanaf "start" seconden, "duur" seconden lang)
+  sound(it, s) {
+    const p = s.play || null, want = p && p.on && p.id === it.id && it.audio ? p : null;
+    if (!this._au) { this._au = new Audio(); this._au.preload = "auto"; }
+    const au = this._au, card = $(".muziek");
+    if (!want) { if (this._pn) { au.pause(); this._pn = null; clearTimeout(this._at); clearInterval(this._fade); } if (card) card.classList.remove("playing"); return; }
+    if (this._pn === want.n) { if (card) card.classList.toggle("playing", !au.paused); return; }
+    this._pn = want.n; clearTimeout(this._at); clearInterval(this._fade);
+    const src = encodeURI(it.audio); if (!au.src.endsWith(src)) au.src = src;
+    const go = () => { try { au.currentTime = +it.start || 0; } catch (e) {} au.volume = 1;
+      au.play().then(() => { $("#snd")?.classList.add("hide"); card?.classList.add("playing"); }).catch(() => { $("#snd")?.classList.remove("hide"); });
+      const dur = (+it.duur || 20) * 1000;
+      this._at = setTimeout(() => { let v = 1; this._fade = setInterval(() => { v -= .08; if (v <= 0) { clearInterval(this._fade); au.pause(); $(".muziek")?.classList.remove("playing"); } else au.volume = Math.max(0, v); }, 100); }, Math.max(0, dur - 1300));
+    };
+    if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
   },
   tick() { const t = $("#tmr"); if (!t) return; const l = timeLeft(); t.textContent = l === null ? "" : l > 0 ? l : "Tijd!"; t.classList.toggle("low", l !== null && l <= 10); },
   hero(it, s) {
     const h = $("#hero"); if (!h) return;
     clearInterval(this._show);
-    const soft = (isQ(it) || it.type === "slot") && !s.board;
-    const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
+    const soft = isQ(it) || it.type === "slot" || !!s.board;
+    const src = s.board ? (QUIZ.standfoto || "") : it.type === "slot" ? (QUIZ.eindfoto || QUIZ.sfeerfoto || "") : it.type === "lobby" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
     const hide = () => { if (!h.classList.contains("on")) return; h.style.opacity = getComputedStyle(h).opacity; h.classList.remove("on"); void h.offsetWidth; h.style.opacity = "0"; };
     const show = u => { if (!u) { hide(); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.style.opacity = ""; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = hide; img.src = encodeURI(u); };
     const list = (QUIZ.diashow || []).filter(Boolean);
@@ -428,7 +500,7 @@ const Screen = {
     if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
-    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}</div>` : "";
+    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}</div>` : it.audio ? `<div class="muziek"><div class="vinyl"><i></i></div><div class="eq">${Array.from({ length: 14 }, (_, i) => `<b style="--d:${(.45 + (i * 7 % 5) * .12).toFixed(2)}s;animation-delay:-${(i * .13).toFixed(2)}s"></b>`).join("")}</div><div class="mlab">♪ Luister goed… ♪</div></div>` : "";
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
@@ -557,6 +629,10 @@ const Phone = {
     });
   },
   body(it, s, pid, mine) {
+    const r = this.body0(it, s, pid, mine);
+    return it.audio && s.phase === "open" && typeof r === "string" ? r.replace('<div class="card">', '<div class="card"><div class="mnote">🎵 Luister naar het fragment op de tv</div>') : r;
+  },
+  body0(it, s, pid, mine) {
     if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
     if (it.type === "intro") return `<div class="card" style="text-align:center"><div class="lab">Applaus!</div><img src="${esc(encodeURI(it.foto || ""))}" alt="" style="width:120px;height:120px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 4px #d9b45a;object-fit:cover;object-position:50% 12%;background:none"><h2 style="font-size:28px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
@@ -754,6 +830,7 @@ const Host = {
       qcard = `<div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(it._label)}</b><span class="muted">${Object.keys(ans).length}/${ps.length} geantwoord · <span id="htmr"></span></span></div>
       <div class="hq">${esc(it.vraag)}</div>${it.todo ? `<div class="todo">Nog in te vullen in vragen.js (foto en/of antwoord). Punten geef je dan manueel met + en −.</div>` : ""}
       <div class="hans">Antwoord: ${esc(answerText(it))}</div>
+      ${it.audio ? `<div class="hrow"><button class="go" id="aplay">▶ Speel fragment</button><button id="astop">⏹ Stop</button><span class="muted">${esc(it.audio.split("/").pop())} · vanaf ${+it.start || 0}s · ${+it.duur || 20}s</span></div>` : ""}
       <div class="hrow">${[20, 30, 45, 60].map(n => `<button data-t="${n}">⏱ ${n}s</button>`).join("")}<button data-t="0">Timer uit</button></div>
       <div class="ptable">${ps.map(p => { const a = ans[p.id]; const ov = S.override?.[it.id]?.[p.id]; const v = pts(it, p.id); return `<div class="prow"><span class="nm">${esc(p.name)}</span><span class="an ${a ? "" : "none"}">${a ? esc(showAns(it, a.v)) : "geen antwoord"}</span><span class="adj"><button data-m="${p.id}" aria-label="min">−</button><span class="p ${ov != null ? "ov" : ""}" title="${ov != null ? "aangepast" : "automatisch"}">${v}</span><button data-p="${p.id}" aria-label="plus">+</button>${ov != null ? `<button data-x="${p.id}" aria-label="automatisch" title="terug naar automatisch">↺</button>` : ""}</span></div>`; }).join("") || `<div class="muted">Nog geen spelers.</div>`}</div>
       <div class="muted" style="font-size:14px">Punten tellen pas mee als je het antwoord toont. Rood = door jou aangepast.</div></div>`;
@@ -790,6 +867,8 @@ const Host = {
     on("prev", () => this.go(s.idx - 1));
     on("next", () => this.go(s.idx + 1));
     on("close", () => this.setS({ phase: "closed", timerEnd: null }));
+    on("aplay", () => this.setS({ play: { id: it.id, n: Date.now(), on: true } }));
+    on("astop", () => this.setS({ play: { id: it.id, n: Date.now(), on: false } }));
     on("open", () => this.setS({ phase: "open" }));
     on("show", () => { this.setS({ phase: "reveal", timerEnd: null }); store.set(`${G}/revealed/${it.id}`, true); });
     on("board", () => this.setS({ board: !s.board }));
