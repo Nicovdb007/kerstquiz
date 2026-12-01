@@ -43,7 +43,9 @@ window.QUIZ = {
   // echte landschapsfoto's als achtergrond van het tv-scherm (wisselen per scherm)
   achtergronden: ["fotos/landschap-hotel.jpg", "fotos/landschap-arc1800.jpg"],
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
-  diashow: ["fotos/gala-ski.jpg", "fotos/familie-paquet.jpg", "fotos/familie-segers.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
+  standfoto: "fotos/kerst-boom.jpg",     // achtergrond van de tussenstand
+  eindfoto: "fotos/kerst-pakjes.jpg",    // achtergrond van de eindstand en het podium
+  diashow: ["fotos/gala-ski.jpg", "fotos/kerst-dorp.jpg", "fotos/familie-paquet.jpg", "fotos/kerst-raam.jpg", "fotos/familie-segers.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
             "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg",
             "fotos/la-2025-lesarcs.jpg", "fotos/la-2012-ski-1.jpg", "fotos/la-2025-terras.jpg", "fotos/la-2012-ski-2.jpg",
             "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg",
