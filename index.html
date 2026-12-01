@@ -289,6 +289,76 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px so
 @media(max-width:800px){.intro{grid-template-columns:1fr;justify-items:center;text-align:center}.intro .rays{left:50%;top:30%}}
 @media(max-width:800px){.qwrap.has-img{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr}.lobby{grid-template-columns:1fr;justify-items:center}}
 @media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .an{grid-column:1/-1;grid-row:2}}
+
+/* ---- hoofdjes van spelers ---- */
+.av{display:inline-block;width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #d9b45a,0 4px 10px rgba(0,0,0,.35);background:#2a2230;flex:none;vertical-align:middle}
+.av0{display:inline-grid;place-items:center;font-family:var(--disp);font-weight:700;color:#14101a;background:var(--goldg)}
+.chip{display:inline-flex;align-items:center}.chip .av{width:2em;height:2em;margin:-6px 10px -6px -10px}
+.lobby .chip{font-size:clamp(16px,1.7vw,28px);padding:10px 18px}
+.phead .me{display:inline-flex;align-items:center;gap:8px;font-size:16px;opacity:1}.phead .av{width:36px;height:36px;box-shadow:0 0 0 2px #d9b45a}
+.olist .av{width:1.5em;height:1.5em;margin:0 .3em}
+/* ---- tussenstand ---- */
+.btitle{font-size:clamp(34px,4.6vw,78px);text-align:center;margin:0 0 2vh;font-style:italic;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(243,220,154,.25)}
+.fsub{text-align:center;font-size:clamp(20px,2.4vw,40px);margin:-1vh 0 0;opacity:.9}
+.board2{display:grid;gap:.9vh;max-width:1400px;width:100%;margin:0 auto}
+.brow2{display:grid;grid-template-columns:1.6em 2.2em minmax(0,9.5em) minmax(0,1fr) 2.6em;align-items:center;gap:1vw;font-size:clamp(16px,min(2.6vw,3.9vh),46px);font-weight:800;animation:rowin .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * .07s)}
+.brow2 .av{width:1.8em;height:1.8em}
+.brow2 .pos{font-family:var(--disp);text-align:right;color:#f3dc9a}
+.brow2 .nm{white-space:nowrap;overflow:visible;display:flex;align-items:center}
+.brow2 .pts{font-family:var(--disp);text-align:right;font-size:1.15em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.brow2.veil{opacity:.15;filter:blur(6px)}
+@keyframes rowin{from{opacity:0;transform:translateX(-6vw)}to{opacity:1;transform:none}}
+.bar2{position:relative;height:1.25em;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:99px;background:var(--pc);box-shadow:inset 0 -.25em 0 rgba(0,0,0,.22);animation:grow 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--i) * .08s);overflow:hidden}
+.bar2 i::before{content:"";position:absolute;left:0;right:0;top:0;height:.42em;background:radial-gradient(circle at .35em 0,#fff .3em,transparent .32em) 0 0/.7em 100% repeat-x,linear-gradient(#fff,#fff) 0 0/100% .16em no-repeat}
+.bar2 i::after{content:"";position:absolute;inset:0;background:radial-gradient(#fff 1.3px,transparent 1.8px) 0 0/16px 14px,radial-gradient(#fff 1px,transparent 1.5px) 8px 7px/16px 14px;opacity:.45;animation:snowdrift 3s linear infinite}
+@keyframes grow{from{width:0}}
+@keyframes snowdrift{to{background-position:16px 14px,24px 21px}}
+.bar2.groen{--pc:linear-gradient(180deg,#43c46a,#1f7a3a)}.bar2.blauw{--pc:linear-gradient(180deg,#4b8ff0,#1c4fa8)}
+.bar2.rood{--pc:linear-gradient(180deg,#ef5a6f,#a51f36)}.bar2.zwart{--pc:linear-gradient(180deg,#3a3a42,#0c0c10)}
+.bar2.zwart i{box-shadow:inset 0 -.25em 0 rgba(0,0,0,.3),0 0 0 2px rgba(243,220,154,.7)}
+.master{margin-left:.5em;font-family:var(--disp);font-style:italic;font-size:.75em;letter-spacing:.04em;color:#f3dc9a;text-shadow:0 0 8px #f3dc9a,0 0 22px #d9b45a;animation:mflick 1.1s infinite}
+.master.big{display:block;margin:0 0 1vh;font-size:clamp(30px,4vw,70px)}
+@keyframes mflick{0%,100%{opacity:1}45%{opacity:1}50%{opacity:.2}55%{opacity:1}70%{opacity:.55}75%{opacity:1}}
+/* ---- eindstand ---- */
+.brow2.nw{animation:rowpop .9s cubic-bezier(.2,1.4,.3,1) both}.brow2.old{animation:none;opacity:.85}.brow2.old .bar2 i{animation:none}
+@keyframes rowpop{from{opacity:0;transform:scale(.6) translateY(-4vh)}to{opacity:1;transform:none}}
+.dance{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.dancer{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:6px;animation:dance var(--t) ease-in-out infinite;animation-delay:var(--dl)}
+.dancer .av{animation:bounce .55s ease-in-out infinite alternate}.dancer span{font-weight:800;font-size:clamp(14px,1.6vw,26px);text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.av.big{width:min(15vh,150px);height:min(15vh,150px);box-shadow:0 0 0 5px #d9b45a,0 10px 30px rgba(0,0,0,.45)}
+@keyframes dance{0%,100%{transform:translate(var(--ax),var(--ay)) rotate(-8deg)}25%{transform:translate(var(--bx),var(--by)) rotate(10deg)}50%{transform:translate(var(--cx),var(--cy)) rotate(-6deg) scale(1.08)}75%{transform:translate(var(--dx),var(--dy)) rotate(8deg)}}
+@keyframes bounce{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-3vh) scale(1.04,.96)}}
+.podium{position:relative;z-index:2}
+.pod .who{display:grid;justify-items:center;gap:.6vh;min-height:24vh;align-content:end}
+.pod .avs{display:flex;gap:1vw;justify-content:center}
+.pod .nm{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}.pod .sc{text-shadow:0 2px 8px rgba(0,0,0,.8);font-weight:800;font-size:clamp(16px,1.8vw,30px)}
+.pod.wait .blk{opacity:.85}
+.pod.nw .who{animation:podin 1s cubic-bezier(.2,1.5,.3,1) both}
+@keyframes podin{from{opacity:0;transform:translateY(-12vh) scale(.4)}to{opacity:1;transform:none}}
+.podium .pod{animation:blkin .9s cubic-bezier(.2,1.2,.3,1) both}.podium .pod.p2{animation-delay:.1s}.podium .pod.p1{animation-delay:.2s}.podium .pod.p3{animation-delay:.3s}
+@keyframes blkin{from{transform:translateY(30vh);opacity:0}}
+/* ---- skilokaal ---- */
+.skibox{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:22px;overflow:hidden}
+.skibox .rinksvg{position:absolute;inset:0;width:100%;height:100%}
+.skibox .uitbater,.skibox .boot{position:absolute;left:0;top:0;will-change:transform;touch-action:none;-webkit-user-drag:none}
+.skibox .uitbater{border-radius:50%;box-shadow:0 0 0 3px #d9b45a,0 6px 12px rgba(0,0,0,.45);z-index:1}
+.skibox .uitbater.au{animation:au .45s}
+@keyframes au{0%,100%{filter:none}30%{filter:brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4)}}
+.skibox .counter{position:absolute;left:0;right:0;top:41%;height:11%;z-index:2;background:linear-gradient(180deg,#c08a52,#8a5a34 40%,#6e4526);box-shadow:0 -4px 0 #d9b45a inset,0 8px 14px rgba(0,0,0,.35)}
+.skibox .counter::after{content:"VERHUUR · LOCATION";position:absolute;inset:0;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;letter-spacing:.2em;font-size:clamp(9px,2.6vw,18px);color:#f3dc9a;opacity:.85}
+.skibox img.boot,.skibox .hits img{background:none!important;border-radius:0!important;box-shadow:none!important;max-height:none;margin:0;padding:0;object-fit:contain}
+.skibox img.uitbater{margin:0;padding:0;max-height:none;background:none}
+.skibox .boot{z-index:3;cursor:grab;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.skibox .goalmsg{z-index:4}
+.skibox .hits{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:2%;z-index:2}
+.skibox .hits img{width:9%;opacity:.25;filter:grayscale(1)}.skibox .hits img.on{opacity:1;filter:none}
+.skibox.tv{max-height:60vh;width:auto;height:60vh}
+.skibox .uitbater.tvk{width:18%;height:auto;aspect-ratio:1;top:26%;left:41%;animation:baas 2.6s ease-in-out infinite alternate,duik 3.2s ease-in-out infinite}
+@keyframes baas{from{left:14%}to{left:68%}}
+@keyframes duik{0%,70%,100%{top:26%}80%,90%{top:38%}}
+.skibox .boot.tvb{width:16%;left:42%;top:80%;animation:gooi 1.8s ease-in infinite}
+@keyframes gooi{0%{transform:translate(0,0) rotate(0)}70%{transform:translate(-10%,-280%) rotate(-300deg);opacity:1}100%{transform:translate(-12%,-330%) rotate(-360deg);opacity:0}}
 </style>
 </head>
 <body>

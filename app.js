@@ -62,6 +62,7 @@ const store = makeStore();
 
 /* ================= hulpfuncties quiz ================= */
 const isQ = it => !["titel", "slot", "lobby", "collage", "intro"].includes(it.type);
+const isGame = t => t === "lift" || t === "hockey" || t === "skibot";
 const FULL = [{ id: "lobby", type: "lobby" }, ...ITEMS];
 // labels: "Ronde 3 · vraag 2"
 (() => {
@@ -86,18 +87,25 @@ function lev(a, b) {
   }
   return p[n];
 }
+// spelling telt niet mee: ruime marge voor tikfouten (± 1 fout per 4 letters)
+const tol = n => n >= 4 ? Math.max(1, Math.floor(n / 4)) : n >= 3 ? 1 : 0;
 function matches(input, list, contains) {
   const n = norm(input); if (!n) return false;
+  const words = String(input).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
   const targets = (list || []).map(norm).filter(Boolean);
-  if ((contains || []).some(c => norm(c) && n.includes(norm(c)))) return true;
+  for (const c0 of contains || []) {
+    const c = norm(c0); if (!c) continue;
+    if (n.includes(c)) return true;
+    if (!/^\d+$/.test(c) && c.length >= 4 && (words.some(w => lev(w, c) <= tol(c.length)) || lev(n, c) <= tol(c.length))) return true;
+  }
   for (const t of targets) {
     if (/^\d+$/.test(t)) { if (String(input).replace(/\D/g, "") === t) return true; continue; }
     if (n === t) return true;
-    if (t.length >= 4 && lev(n, t) <= (t.length >= 9 ? 2 : 1)) return true;
+    if (t.length >= 3 && lev(n, t) <= tol(t.length)) return true;
   }
   return false;
 }
-const maxPts = it => it.type === "lift" || it.type === "hockey" ? ((it.punten || [3])[0]) : it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
+const maxPts = it => isGame(it.type) ? ((it.punten || [3])[0]) : it.type === "meer" ? it.vakken.length : it.type === "volgorde" ? it.items.length : it.type === "getal" ? (it.punten || 2) : (it.punten || 1);
 // deterministische volgorde-shuffle per vraag (zelfde voor iedereen)
 function shuffled(it) {
   const idx = it.items.map((_, i) => i);
@@ -116,7 +124,7 @@ function autoPts(it, pid, ans) {
     case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc, (it.bevat || [])[i]) ? 1 : 0), 0);
     case "keuze": return v === it.juist ? (it.punten || 1) : 0;
     case "volgorde": return Array.isArray(v) ? v.reduce((s, x, i) => s + (x === i ? 1 : 0), 0) : 0;
-    case "hockey":
+    case "hockey": case "skibot":
     case "lift": {
       const ok = x => typeof x === "number" && x > 0;
       if (!ok(v)) return 0;
@@ -150,6 +158,31 @@ function totals() {
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 }
 function rankOf(list, i) { let r = i; while (r > 0 && list[r - 1].score === list[i].score) r--; return r + 1; }
+// hoofdje van een speler (op basis van de voornaam), anders een gouden bolletje met de initiaal
+function avatar(name, cls = "") {
+  const k = norm(String(name || "").trim().split(/\s+/)[0]), f = (QUIZ.spelers || {})[k];
+  return f ? `<img class="av ${cls}" src="${esc(encodeURI(f))}" alt="">` : `<span class="av av0 ${cls}">${esc((String(name || "?").trim().charAt(0) || "?").toUpperCase())}</span>`;
+}
+// eindstand: eerst dansen, dan de groepen buiten het podium (van laag naar hoog), dan een leeg podium, dan plaats 3, 2, 1
+function finalPlan(t) {
+  const rk = t.map((p, i) => ({ ...p, rank: rankOf(t, i) }));
+  const top = rk.filter(p => p.rank <= 3), rest = rk.filter(p => p.rank > 3).reverse(), groups = [];
+  for (const p of rest) { const g = groups[groups.length - 1]; if (g && g[0].score === p.score) g.push(p); else groups.push([p]); }
+  const places = [...new Set(top.map(p => p.rank))].sort((a, b) => b - a);
+  return { rk, top, groups, places, steps: groups.length + 1 + places.length };
+}
+const pisteKleur = pct => pct >= 85 ? "zwart" : pct >= 60 ? "rood" : pct >= 35 ? "blauw" : "groen";
+const BOOT = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30 8h30l4 34 22 18c6 5 6 12 6 18v8H14l4-30z' fill='#d1344f' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><path d='M30 8h30v10H30z' fill='#1b1b1b'/><path d='M28 28h34M27 42h36M46 62h28' stroke='#f3dc9a' stroke-width='5' stroke-linecap='round'/><rect x='10' y='84' width='84' height='10' rx='3' fill='#1b1b1b'/></svg>`);
+function skiSVG() {
+  const planks = Array.from({ length: 10 }, (_, i) => `<rect x="${i * 30}" y="0" width="30" height="400" fill="${i % 2 ? "#8a5a34" : "#7b4e2c"}"/><path d="M${i * 30} 0V400" stroke="#5b3a20" stroke-width="2"/>`).join("");
+  const skis = ["#d1344f", "#2a6fd6", "#f3dc9a", "#2e9d4a", "#1b1b1f", "#ff9fc7", "#2a6fd6", "#d1344f"].map((c, i) => `<rect x="${18 + i * 34}" y="62" width="12" height="96" rx="6" fill="${c}" stroke="#1b1b1b" stroke-width="2"/><rect x="${32 + i * 34}" y="66" width="12" height="92" rx="6" fill="${c}" stroke="#1b1b1b" stroke-width="2" opacity=".85"/>`).join("");
+  return `<svg viewBox="0 0 300 400" class="rinksvg" preserveAspectRatio="none" aria-hidden="true">${planks}
+  <rect x="0" y="0" width="300" height="400" fill="none" stroke="#c9a24a" stroke-width="6" rx="22"/>
+  <rect x="70" y="14" width="160" height="36" rx="8" fill="#14101a" stroke="#d9b45a" stroke-width="3"/><text x="150" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#f3dc9a" letter-spacing="3">SKILOKAAL</text>
+  <rect x="10" y="150" width="280" height="8" fill="#5b3a20"/>${skis}
+  <rect x="0" y="210" width="300" height="190" fill="url(#tegel)"/>
+  <defs><pattern id="tegel" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#d9d2c4"/><path d="M0 0H30V30" fill="none" stroke="#b5ab99" stroke-width="2"/></pattern></defs></svg>`;
+}
 function answerText(it) {
   switch (it.type) {
     case "open": return it.antwoord || "(nog in te vullen)";
@@ -157,7 +190,7 @@ function answerText(it) {
     case "keuze": return it.opties[it.juist];
     case "getal": return `${it.antwoord.toLocaleString("nl-BE")} ${it.eenheid || ""}`.trim();
     case "volgorde": return it.items.map((x, i) => `${i + 1}. ${x}`).join("  ·  ");
-    case "lift": case "hockey": return "Zo snel mogelijk!";
+    case "lift": case "hockey": case "skibot": return "Zo snel mogelijk!";
   }
   return "";
 }
@@ -166,7 +199,7 @@ function showAns(it, v) {
   if (it.type === "keuze") return "ABCDE"[v] + ". " + (it.opties[v] ?? "");
   if (it.type === "meer") return (v || []).map((x, i) => `${i + 1}. ${x || "–"}`).join("  ");
   if (it.type === "volgorde") return (v || []).map((x, i) => `${i + 1}. ${it.items[x]}`).join("  ");
-  if (it.type === "lift" || it.type === "hockey") return typeof v === "number" ? secs(v) : "";
+  if (isGame(it.type)) return typeof v === "number" ? secs(v) : "";
   return String(v);
 }
 const secs = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
@@ -308,13 +341,13 @@ const Screen = {
     if (key !== this.key) { this.key = key; $("#stage").innerHTML = this.stage(it, s, ans); this.qr(); this.hero(it, s); if (window.__setBackdrop) window.__setBackdrop(s.idx || 0); }
     this.footer(it, s, ans);
     const ll = $("#liftlist");
-    if (ll) { const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v); ll.innerHTML = rows.map((x, i) => `<span class="chip ${i === 0 ? "ok" : ""}">${i + 1}. ${esc(x.n)} · ${secs(x.v)}</span>`).join(""); }
+    if (ll) { const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v); ll.innerHTML = rows.map((x, i) => `<span class="chip ${i === 0 ? "ok" : ""}">${avatar(x.n)}${i + 1}. ${esc(x.n)} · ${secs(x.v)}</span>`).join(""); }
   },
   tick() { const t = $("#tmr"); if (!t) return; const l = timeLeft(); t.textContent = l === null ? "" : l > 0 ? l : "Tijd!"; t.classList.toggle("low", l !== null && l <= 10); },
   hero(it, s) {
     const h = $("#hero"); if (!h) return;
     clearInterval(this._show);
-    const soft = isQ(it) && !s.board;
+    const soft = (isQ(it) || it.type === "slot") && !s.board;
     const src = s.board ? "" : it.type === "lobby" || it.type === "slot" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
     const hide = () => { if (!h.classList.contains("on")) return; h.style.opacity = getComputedStyle(h).opacity; h.classList.remove("on"); void h.offsetWidth; h.style.opacity = "0"; };
     const show = u => { if (!u) { hide(); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.style.opacity = ""; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = hide; img.src = encodeURI(u); };
@@ -344,7 +377,7 @@ const Screen = {
       const ps = players();
       return `<div class="lobby"><div class="qrbox"><div id="qr"></div><div>Scan en doe mee</div><div class="url">${esc(location.href.split("#")[0])}</div></div>
       <div><h1 style="font-size:clamp(44px,6vw,110px);font-style:italic">${esc(QUIZ.titel)}</h1><p style="font-size:clamp(20px,2.4vw,40px);margin:1vh 0 3vh">${esc(QUIZ.ondertitel)} · ${ps.length} ${ps.length === 1 ? "speler" : "spelers"} klaar</p>
-      <div class="chips">${ps.map(p => `<span class="chip ok">${esc(p.name)}</span>`).join("")}</div></div></div>`;
+      <div class="chips">${ps.map(p => `<span class="chip ok">${avatar(p.name)}${esc(p.name)}</span>`).join("")}</div></div></div>`;
     }
     if (it.type === "intro") {
       setTimeout(() => { const cv = $("#fw"); if (cv) fireworks(cv); }, 50);
@@ -371,6 +404,13 @@ const Screen = {
         body = `<div class="answer"><div class="lbl">Snelste liftbouwers</div><ol class="olist" style="color:var(--ink)">${rows.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x.n)} <span style="margin-left:auto">${secs(x.v)}${x.pt ? ` · +${x.pt}` : ""}</span></li>`).join("") || "<li>Niemand werd op tijd klaar</li>"}</ol></div>`;
       }
     }
+    if (it.type === "skibot") {
+      if (s.phase !== "reveal") body = `<div class="skibox tv">${skiSVG()}<img class="uitbater tvk" src="${esc(encodeURI(it.keeper || ""))}" alt=""><div class="counter"></div><img class="boot tvb" src="${BOOT}" alt=""></div><div class="chips" id="liftlist"></div>`;
+      else {
+        const rows = players().map(p => ({ n: p.name, v: ans[p.id]?.v, pt: pts(it, p.id) })).filter(x => typeof x.v === "number").sort((a, b) => a.v - b.v);
+        body = `<div class="answer"><div class="lbl">Beste skibotgooiers</div><ol class="olist" style="color:var(--ink)">${rows.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${avatar(x.n)} ${esc(x.n)} <span style="margin-left:auto">${secs(x.v)}${x.pt ? ` · +${x.pt}` : ""}</span></li>`).join("") || "<li>Niemand raakte de kapitein vaak genoeg</li>"}</ol></div>`;
+      }
+    }
     if (it.type === "hockey") {
       if (s.phase !== "reveal") body = `<div class="rinkbox tv">${rinkSVG()}<img class="goalie tvg" src="${esc(encodeURI(it.keeper || ""))}" alt=""><div class="tvpucks">${(it.hoofden || []).map(h => `<img src="${esc(encodeURI(h))}" alt="">`).join("")}</div></div><div class="chips" id="liftlist"></div>`;
       else {
@@ -392,7 +432,7 @@ const Screen = {
       reveal = it.type === "volgorde"
         ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
         : `<div class="answer"><div class="lbl">Antwoord</div><div class="val">${esc(answerText(it))}</div>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
-      if (it.type === "lift" || it.type === "hockey") reveal = "";
+      if (isGame(it.type)) reveal = "";
       if (it.type === "keuze") reveal = it.uitleg ? `<div class="answer"><div class="ex">${esc(it.uitleg)}</div></div>` : "";
       reveal += `<div class="chips">${chips}</div>`;
     }
@@ -400,17 +440,29 @@ const Screen = {
   },
   board(veilAll) {
     const t = totals(), max = Math.max(1, ...t.map(x => x.score));
-    return `<h2 style="font-size:clamp(30px,4vw,64px);text-align:center;margin-bottom:2vh">Tussenstand</h2><div class="board">${t.map((p, i) => `<div class="brow ${veilAll ? "veil" : ""}"><span class="pos">${rankOf(t, i)}</span><span>${esc(p.name)}</span><span class="bar"><i style="width:${(p.score / max) * 100}%"></i></span><span class="pts">${p.score}</span></div>`).join("")}</div>`;
+    return `<h2 class="btitle">✦ Tussenstand ✦</h2><div class="board2">${t.map((p, i) => this.row(p, rankOf(t, i), max, i, veilAll)).join("")}</div>`;
+  },
+  row(p, rk, max, i, veil, cls = "") {
+    const pct = Math.round((p.score / max) * 100);
+    return `<div class="brow2 ${veil ? "veil" : ""} ${cls}" style="--i:${i}"><span class="pos">${rk}</span>${avatar(p.name)}<span class="nm">${esc(p.name)}${rk === 1 && p.score > 0 ? `<b class="master">Master</b>` : ""}</span><span class="bar2 ${pisteKleur(pct)}"><i style="--w:${Math.max(pct, p.score > 0 ? 4 : 0)}%"></i></span><span class="pts">${p.score}</span></div>`;
   },
   final(s) {
-    const t = totals(), n = t.length, shown = s.reveal || 0; // onthult van laatste naar eerste
-    const max = Math.max(1, ...t.map(x => x.score));
-    const rest = t.slice(3), top = t.slice(0, 3);
-    const restShown = Math.min(shown, rest.length);
-    const podShown = Math.max(0, shown - rest.length);
-    const pod = (p, place) => { const vis = p && podShown >= (4 - place); return `<div class="pod p${place} ${vis ? "" : "hidden"}"><div class="nm">${vis ? esc(p.name) : ""}</div><div style="font-weight:800">${vis ? p.score + " punten" : ""}</div><div class="blk">${place}</div></div>`; };
-    if (podShown > 0) return `<h2 style="font-size:clamp(34px,5vw,80px);text-align:center">${esc(it0().titel || "De resultaten")}</h2><div class="podium">${pod(top[1], 2)}${pod(top[0], 1)}${pod(top[2], 3)}</div>`;
-    return `<h2 style="font-size:clamp(34px,5vw,80px);text-align:center;margin-bottom:2vh">${esc(it0().titel || "De resultaten")}</h2><div class="board">${rest.map((p, i) => { const vis = i >= rest.length - restShown; return `<div class="brow ${vis ? "" : "veil"}"><span class="pos">${vis ? rankOf(t, i + 3) : "?"}</span><span>${vis ? esc(p.name) : "•••"}</span><span class="bar"><i style="width:${vis ? (p.score / max) * 100 : 0}%"></i></span><span class="pts">${vis ? p.score : ""}</span></div>`; }).join("")}${n <= 3 ? `<p style="text-align:center;font-size:2vw">Het podium komt eraan…</p>` : ""}</div>`;
+    const t = totals(), P = finalPlan(t), r = s.reveal || 0, G = P.groups.length, max = Math.max(1, ...t.map(x => x.score));
+    const title = `<h2 class="btitle">${esc(it0().titel || "De resultaten")}</h2>`;
+    if (r === 0) {
+      const rnd = k => { let x = Math.sin(k * 99.13) * 43758.5453; return x - Math.floor(x); };
+      return `${title}<p class="fsub">Wie wordt de Master van de Kerstquiz?</p><div class="dance">${t.map((p, i) => { const v = n => `${Math.round(4 + rnd(i * 7 + n) * 80)}vw`, w = n => `${Math.round(18 + rnd(i * 11 + n) * 55)}vh`;
+        return `<div class="dancer" style="--ax:${v(1)};--ay:${w(1)};--bx:${v(2)};--by:${w(2)};--cx:${v(3)};--cy:${w(3)};--dx:${v(4)};--dy:${w(4)};--t:${(6 + rnd(i) * 4).toFixed(1)}s;--dl:-${(rnd(i + 3) * 6).toFixed(1)}s">${avatar(p.name, "big")}<span>${esc(p.name)}</span></div>`; }).join("")}</div>`;
+    }
+    if (r <= G) {
+      const shown = P.groups.slice(0, r).reverse();
+      return `${title}<div class="board2">${shown.map((g, gi) => g.map((p, j) => this.row(p, p.rank, max, gi * 3 + j, false, gi === 0 ? "nw" : "old")).join("")).join("")}</div>`;
+    }
+    const open = P.places.slice(0, r - G - 1), newest = open[open.length - 1];
+    if (newest === 1) setTimeout(() => { const cv = $("#fw"); if (cv) fireworks(cv); }, 50);
+    const pod = place => { const ps = P.top.filter(p => p.rank === place), vis = open.includes(place);
+      return `<div class="pod p${place} ${vis ? "" : "wait"} ${place === newest ? "nw" : ""}"><div class="who">${vis ? `${place === 1 ? `<b class="master big">Master</b>` : ""}<div class="avs">${ps.map(p => avatar(p.name, "big")).join("")}</div><div class="nm">${ps.map(p => esc(p.name)).join(" & ")}</div><div class="sc">${ps.length ? ps[0].score + " punten" : ""}</div>` : ""}</div><div class="blk">${place}</div></div>`; };
+    return `${newest === 1 ? `<canvas id="fw" class="fw"></canvas>` : ""}${title}<div class="podium">${pod(2)}${pod(1)}${pod(3)}</div>`;
   }
 };
 const it0 = () => FULL.find(x => x.type === "slot") || {};
@@ -441,10 +493,10 @@ const Phone = {
     const s = st(), it = cur();
     const mine = ((S.answers || {})[it.id] || {})[pid];
     const tot = totals(), me = tot.findIndex(t => t.id === pid);
-    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : "", (it.type === "lift" || it.type === "hockey") && mine ? "done" : ""].join("|");
+    const key = [s.idx, s.phase, s.phase === "reveal" ? pts(it, pid) : "", it.type === "slot" ? s.reveal : "", (isGame(it.type)) && mine ? "done" : ""].join("|");
     if (key !== this.key || !$("#body")) {
       this.key = key; this.order = null;
-      $("#ph").innerHTML = `<div class="phead"><span class="me">${esc(S.players[pid].name)}</span><span class="score" id="sc"></span></div><div id="body">${this.body(it, s, pid, mine)}</div>`;
+      $("#ph").innerHTML = `<div class="phead"><span class="me">${avatar(S.players[pid].name)}${esc(S.players[pid].name)}</span><span class="score" id="sc"></span></div><div id="body">${this.body(it, s, pid, mine)}</div>`;
       this.bind(it, pid);
     }
     $("#sc").textContent = me >= 0 ? `${tot[me].score} pt · #${rankOf(tot, me)}` : "";
@@ -478,6 +530,11 @@ const Phone = {
     }
     if (s.phase === "closed") return `<div class="card">${head}<div class="status">Antwoorden gesloten.${mine ? ` Jij: ${esc(showAns(it, mine.v))}` : " Je hebt niet geantwoord."}</div></div>`;
     const v = mine ? mine.v : null;
+    if (it.type === "skibot") {
+      if (mine) return `<div class="card">${head}<div class="result ok"><div class="pts">${secs(mine.v)}</div><div style="font-weight:800">Raak, raak, raak! ✦ Wacht op de anderen.</div></div></div>`;
+      const N = it.aantal || 5;
+      return `<div class="card">${head}<div class="big" id="lclock" style="font-size:32px">0,00 s</div><div class="skibox" id="sbox">${skiSVG()}<img class="uitbater" id="sbh" src="${esc(encodeURI(it.keeper || ""))}" alt=""><div class="counter"></div><img class="boot" id="boot" src="${BOOT}" alt=""><div class="goalmsg" id="gmsg"></div><div class="hits" id="hits">${Array.from({ length: N }, () => `<img src="${BOOT}" alt="">`).join("")}</div></div><div class="muted" style="font-size:15px;text-align:center">Veeg de skibot omhoog naar het hoofd van de kapitein. Raak hem ${N} keer!</div></div>`;
+    }
     if (it.type === "hockey") {
       if (mine) return `<div class="card">${head}<div class="result ok"><div class="pts">${secs(mine.v)}</div><div style="font-weight:800">Alle pucks zitten erin! ✦ Wacht op de anderen.</div></div></div>`;
       return `<div class="card">${head}<div class="big" id="lclock" style="font-size:32px">0,00 s</div><div class="rinkbox" id="rink">${rinkSVG()}<img class="goalie" id="goalie" src="${esc(encodeURI(it.keeper || ""))}" alt=""><img class="puck" id="puck" alt=""><div class="goalmsg" id="gmsg"></div></div><div class="tray small" id="htray"></div><div class="muted" style="font-size:15px;text-align:center">Veeg het hoofd naar het doel. Pas op voor de keeper!</div></div>`;
@@ -501,6 +558,44 @@ const Phone = {
     if (it.type === "getal" && b) { const go = () => { const x = a.value.replace(/\s/g, "").replace(",", "."); if (x === "" || isNaN(+x)) { a.focus(); return; } send(+x); a.blur(); }; b.onclick = go; a.onkeydown = e => { if (e.key === "Enter") go(); }; }
     if (it.type === "meer" && b) b.onclick = () => send([...document.querySelectorAll("[data-f]")].map(x => x.value.trim()));
     if (it.type === "keuze") document.querySelectorAll("[data-o]").forEach(x => x.onclick = () => { document.querySelectorAll("[data-o]").forEach(y => y.classList.remove("sel")); x.classList.add("sel"); send(+x.dataset.o); });
+    if (it.type === "skibot" && $("#sbox")) {
+      const box = $("#sbox"), boot = $("#boot"), head = $("#sbh"), msg = $("#gmsg"), N = it.aantal || 5;
+      let W, H, br, hr, hits = 0, mv = false, drag = false, px = 0, py = 0, vx = 0, vy = 0, rot = 0, spin = 0, trail = [], hx = 0, hy = 0, done = false, ducked = false;
+      const t0 = performance.now(); clearInterval(this._lt); this._lt = setInterval(() => { const c = $("#lclock"); if (!c || done) return clearInterval(this._lt); c.textContent = secs(performance.now() - t0); }, 50);
+      const dims = () => { W = box.clientWidth; H = box.clientHeight; br = W * .09; hr = W * .095; boot.style.width = boot.style.height = 2 * br + "px"; head.style.width = head.style.height = 2 * hr + "px"; };
+      const place = () => { boot.style.transform = `translate(${px - br}px,${py - br}px) rotate(${rot}deg)`; };
+      const flash = (t, ok) => { msg.textContent = t; msg.className = "goalmsg show" + (ok ? " ok" : ""); setTimeout(() => msg.className = "goalmsg", 650); };
+      const reset = () => { px = W / 2; py = H * .86; vx = vy = 0; rot = 0; spin = 0; mv = false; boot.style.display = ""; place(); };
+      const marks = () => { [...box.querySelectorAll(".hits img")].forEach((im, i) => im.classList.toggle("on", i < hits)); };
+      dims(); reset();
+      boot.addEventListener("pointerdown", e => { if (mv || done) return; e.preventDefault(); drag = true; boot.setPointerCapture(e.pointerId); trail = [[e.clientX, e.clientY, performance.now()]]; });
+      boot.addEventListener("pointermove", e => { if (!drag) return; const b = box.getBoundingClientRect(); px = Math.max(br, Math.min(W - br, e.clientX - b.left)); py = Math.max(H * .6, Math.min(H - br, e.clientY - b.top)); place(); trail.push([e.clientX, e.clientY, performance.now()]); if (trail.length > 6) trail.shift(); });
+      const release = () => { if (!drag) return; drag = false; const a = trail[0], z = trail[trail.length - 1], dt = Math.max(16, z[2] - a[2]); vx = (z[0] - a[0]) / dt * 16; vy = (z[1] - a[1]) / dt * 16; const sp = Math.hypot(vx, vy), max = H / 30; if (sp > max) { vx *= max / sp; vy *= max / sp; } if (sp < 2 || vy > -1) { reset(); return; } spin = (vx >= 0 ? 1 : -1) * (8 + Math.random() * 8); mv = true; };
+      boot.addEventListener("pointerup", release); boot.addEventListener("pointercancel", release);
+      const loop = t => {
+        if (!box.isConnected || done) return;
+        if (box.clientWidth !== W) dims();
+        const spd = Math.max(520, 1150 - hits * 130), amp = W * .36;
+        hx = W / 2 + amp * Math.sin(t / spd) * (Math.sin(t / 2100) * .2 + .8);
+        ducked = hits > 0 && (t % (2900 - hits * 250)) < 650;
+        const hyT = ducked ? H * .47 : H * .335; hy = hy ? hy + (hyT - hy) * .25 : hyT;
+        head.style.transform = `translate(${hx - hr}px,${hy - hr}px)`;
+        if (mv) {
+          px += vx; py += vy; rot += spin; vx *= .998; vy *= .998;
+          if (px < br) { px = br; vx = -vx * .8; } if (px > W - br) { px = W - br; vx = -vx * .8; }
+          if (!ducked && Math.hypot(px - hx, py - hy) < br * .8 + hr) {
+            hits++; mv = false; boot.style.display = "none"; marks(); head.classList.remove("au"); void head.offsetWidth; head.classList.add("au");
+            if (navigator.vibrate) try { navigator.vibrate(60); } catch (x) {}
+            if (hits >= N) { done = true; const ms = Math.round(performance.now() - t0); flash("Kapitein geveld!", true); setTimeout(() => send(ms), 900); return; }
+            flash("RAAK!", true); setTimeout(reset, 380);
+          } else if (py < -br || py > H + br) { flash(ducked ? "Gedoken!" : "Mis!"); mv = false; setTimeout(reset, 250); }
+          else if (Math.hypot(vx, vy) < .4) { flash("Mis!"); mv = false; setTimeout(reset, 250); }
+          if (mv) place();
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
     if (it.type === "hockey" && $("#rink")) {
       const rink = $("#rink"), puck = $("#puck"), goalie = $("#goalie"), msg = $("#gmsg"), tray = $("#htray");
       const queue = (it.hoofden || []).slice().sort(() => Math.random() - .5), N = queue.length;
@@ -620,8 +715,9 @@ const Host = {
     } else if (it.type === "titel" || it.type === "collage") {
       qcard = `<div class="hcard"><b>${it.type === "collage" ? "Openingscollage: " : ""}${esc(it.titel)}</b><div>${esc(it.sub || "")}</div></div>`;
     } else if (it.type === "slot") {
-      const n = tot.length;
-      qcard = `<div class="hcard"><b>Eindstand onthullen</b><div>${s.reveal || 0} van ${n} onthuld (van laatste naar eerste).</div><div class="hrow"><button class="go" id="rev" ${(s.reveal || 0) >= n ? "disabled" : ""}>Volgende plaats onthullen</button><button id="revb">Eén terug</button></div></div>`;
+      const P = finalPlan(tot), r = s.reveal || 0, G = P.groups.length, n = P.steps;
+      const nxt = r < G ? (r === 0 ? "Stop de dans · toon de laatste plaats" : "Volgende plaats onthullen") : r === G ? "Toon het podium" : r < n ? `Onthul plaats ${P.places[r - G - 1]}` : "Alles onthuld";
+      qcard = `<div class="hcard"><b>Eindstand onthullen</b><div>Stap ${r} van ${n}: ${r === 0 ? "de hoofden dansen over het scherm" : r <= G ? "plaatsen buiten het podium, van laag naar hoog" : "het podium"}.</div><div class="hrow"><button class="go" id="rev" ${r >= n ? "disabled" : ""}>${nxt}</button><button id="revb">Eén terug</button></div></div>`;
     }
     $("#hp").innerHTML = `
       <div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(QUIZ.titel)} · quizmaster</b><span class="muted">${store.mode === "test" ? "testmodus" : "live"} · ${ps.length} spelers</span></div>

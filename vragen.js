@@ -37,10 +37,13 @@ window.QUIZ = {
   titel: "Kerstquiz 2026",
   ondertitel: "Les Arcs",
   sfeerfoto: "fotos/gala-ski.jpg",
+  // spelers: naam (eerste woord, kleine letters) -> hoofdje
+  spelers: { ann: "fotos/speler-ann.png", elias: "fotos/speler-elias.png", kato: "fotos/speler-kato.png", illya: "fotos/speler-illya.png", ilya: "fotos/speler-illya.png",
+    renate: "fotos/speler-renate.png", arne: "fotos/speler-arne.png", andrea: "fotos/speler-andrea.png", senne: "fotos/speler-senne.png", laura: "fotos/speler-laura.png" },
   // echte landschapsfoto's als achtergrond van het tv-scherm (wisselen per scherm)
   achtergronden: ["fotos/landschap-hotel.jpg", "fotos/landschap-arc1800.jpg"],
   // diavoorstelling in de wachtkamer (wisselt om de 8 seconden)
-  diashow: ["fotos/gala-ski.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
+  diashow: ["fotos/gala-ski.jpg", "fotos/familie-paquet.jpg", "fotos/familie-segers.jpg", "fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg",
             "fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/Ann 1.jpeg", "fotos/Elias 2.jpeg",
             "fotos/la-2025-lesarcs.jpg", "fotos/la-2012-ski-1.jpg", "fotos/la-2025-terras.jpg", "fotos/la-2012-ski-2.jpg",
             "fotos/la-2025-piste.jpg", "fotos/la-2012-bergen.jpg", "fotos/la-2025-avond.jpg",
@@ -55,7 +58,7 @@ window.QUIZ = {
     /* ---------- OPENING ---------- */
     { id: "c1", type: "collage", titel: "De rode loper ligt klaar", sub: "Onze sterren zijn gearriveerd",
       fotos: ["fotos/gala-parijs.jpg", "fotos/gala-paleis.jpg", "fotos/gala-dubai.jpg"] },
-    { id: "c2", type: "collage", titel: "Een jaar vol avontuur", sub: "Van de Everest tot Les Arcs",
+    { id: "c2", type: "collage", titel: "Een avond vol avontuur", sub: "Van de Everest tot Les Arcs",
       fotos: ["fotos/gala-everest.jpg", "fotos/gala-india.jpg", "fotos/gala-ski.jpg"] },
     { id: "c3", type: "collage", titel: "Les Arcs, toen en nu", sub: "Een weerzien met oude bekenden",
       fotos: ["fotos/la-2012-ski-1.jpg", "fotos/la-2012-ski-2.jpg", "fotos/la-2025-lesarcs.jpg", "fotos/la-2025-terras.jpg"] },
@@ -84,19 +87,19 @@ window.QUIZ = {
     { id: "r1", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 1", sub: "5 vragen en 1 rode draad" },
     { id: "r1q1", type: "open",
       vraag: "We zoeken een Duitse ingenieur. In 1893 kreeg hij een patent op een motor zonder bougie, die vandaag nog altijd zijn naam draagt. Weet je ook zijn voornaam?",
-      antwoord: "Rudolf Diesel", ook: ["Diesel", "Rudolph Diesel"] },
+      antwoord: "Rudolf Diesel", ook: ["Diesel", "Rudolph Diesel"], bevat: ["diesel"] },
     { id: "r1q2", type: "open",
       vraag: "Hij is de Romeinse god van de liefde, meestal afgebeeld als een gevleugeld jongetje met pijl en boog. Bij de Grieken heette hij Eros.",
-      antwoord: "Cupido", ook: ["Cupid", "Amor"] },
+      antwoord: "Cupido", ook: ["Cupid", "Amor"], bevat: ["cupid"] },
     { id: "r1q3", type: "open",
       vraag: "Een hemellichaam van ijs en stof dat dicht bij de zon een lange, lichtende staart krijgt. De bekendste, Halley, komt ongeveer om de 76 jaar langs.",
-      antwoord: "Komeet", ook: ["Comet", "Komeet Halley", "Kometen"] },
+      antwoord: "Komeet", ook: ["Comet", "Komeet Halley", "Kometen"], bevat: ["comet", "komeet"] },
     { id: "r1q4", type: "open",
       vraag: "Vul de titel aan van deze hit van Tina Turner uit 1984: 'Private …'",
       antwoord: "Dancer", ook: ["Private Dancer"],
       uitleg: "Het werd geschreven door Mark Knopfler, de frontman van Dire Straits." },
     { id: "r1q5", type: "open",
-      vraag: "Wat hoor je enkele seconden nadat je een bliksemschicht hebt gezien?",
+      vraag: "Wat hoor je vaak enkele seconden nadat je een bliksemschicht hebt gezien?",
       antwoord: "Donder", ook: ["De donder", "Thunder", "Gedonder"] },
     { id: "r1rd", type: "open", label: "Ronde 1 · rode draad", punten: 2,
       vraag: "Wat is de rode draad in de vorige 5 antwoorden?",
@@ -306,7 +309,7 @@ window.QUIZ = {
       uitleg: "Gunther Verspecht is de frontman, zanger en gitarist van de Belgische rockband Stash, in 1997 opgericht in Opwijk. Hij woont in Merchtem en brak door met singles als 'Sadness' (2004) en 'I need a woman' (2006). Hij trad op op het 20-jarig jubileum van Ann en Nico." },
 
     /* ---------- RONDE 7 ---------- */
-    { id: "r7", type: "titel", achtergrond: "fotos/la-2025-piste.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
+    { id: "r7", type: "titel", achtergrond: "fotos/familie-segers.jpg", titel: "Ronde 7", sub: "Rangschikken · 1 punt per juiste plaats" },
     { id: "r7q1", type: "volgorde",
       vraag: "Zet deze bergen van hoog naar laag.",
       items: ["Mont Blanc", "Matterhorn", "Eiger", "Aiguille Rouge", "Zugspitze"],
@@ -338,7 +341,7 @@ window.QUIZ = {
       uitleg: "1 punt per juist personage, dus maximaal 4 punten." },
 
     /* ---------- RONDE 8 ---------- */
-    { id: "r8", type: "titel", achtergrond: "fotos/la-2025-avond.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
+    { id: "r8", type: "titel", achtergrond: "fotos/familie-paquet.jpg", titel: "Ronde 8", sub: "Kerst rond de wereld" },
     { id: "r8q1", type: "keuze",
       vraag: "In welk land eten veel gezinnen met Kerstmis traditioneel bij KFC?",
       opties: ["Japan", "Zuid-Korea", "Verenigde Staten", "Australië"], juist: 0 },
@@ -360,12 +363,12 @@ window.QUIZ = {
       vraag: "Welke 2 familieleden zien we op deze 2 klasfoto's? Vul bij elk nummer de naam in.",
       foto: "fotos/t8-klasfotos.jpg",
       vakken: ["Foto 1", "Foto 2"],
-      antwoorden: [["Illya", "Ilya", "Ilia"], ["Bharat", "Barat"]],
-      bevat: [["ilya", "illya"], ["barat", "bharat"]],
+      antwoorden: [["Illya", "Ilya", "Ilia", "Van den Borre"], ["Bharat", "Barat", "Van den Borre"]],
+      bevat: [["ilya", "illya", "van den borre"], ["barat", "bharat", "van den borre"]],
       uitleg: "Op foto 1 staat Illya, op foto 2 Bharat." },
 
     /* ---------- RONDE 9 ---------- */
-    { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "5 iconische foto's" },
+    { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "The Specials" },
     { id: "r9q1", type: "open", vraag: "Uit welke legendarische show lijkt deze foto te komen?",
       foto: "fotos/Guitar man.png", effect: "spot", duur: 25,
       antwoord: "Elvis '68 Comeback Special", ook: ["68 Comeback Special", "Comeback Special", "Elvis Comeback Special"], bevat: ["comeback"],
@@ -383,8 +386,8 @@ window.QUIZ = {
               "Delhaize opent in Elsene een supermarkt met volledige zelfbediening, ook voor voorverpakt vlees",
               "GB opent zijn eerste supermarkt op de Antwerpse Luchtbal"],
       uitleg: "1916 · 1948 · 1952 · 1957 · 1958" },
-    { id: "r9q4", type: "open", vraag: "In welk skigebied werd deze iconische foto genomen?", foto: "fotos/les arcs 1.jpeg",
-      antwoord: "Les Arcs", ook: ["Arc 1800", "Les Arcs 1800"], bevat: ["arcs"] },
+    { id: "r9q4", type: "open", vraag: "Wat is het merk van deze kledingstukken?", foto: "fotos/les arcs 1.jpeg",
+      antwoord: "Picture", ook: ["Picture Organic Clothing"], bevat: ["picture"] },
     { id: "r9q5", type: "keuze",
       vraag: "In 1937 introduceerde de Amerikaanse supermarktuitbater Sylvan Goldman het winkelkarretje. Voor zijn uitvinding liet hij zich inspireren door een alledaags voorwerp. Welk voorwerp was dat?",
       foto: "fotos/r9-winkelkar.jpg",
@@ -392,6 +395,11 @@ window.QUIZ = {
       uitleg: "Goldman merkte dat zijn klanten stopten met winkelen zodra hun mandje te zwaar werd. Hij zette wieltjes en twee boodschappenmandjes op een opvouwbare stoel. Klanten waren eerst niet enthousiast, dus huurde hij mensen in die met karretjes door zijn winkel liepen om anderen te overtuigen. Uiteindelijk werd het een wereldwijd succes." },
 
     /* ---------- EINDSTAND ---------- */
+    /* ---------- LAATSTE DOE-OPDRACHT ---------- */
+    { id: "skibot1", type: "skibot", label: "Doe-opdracht",
+      vraag: "Gooi met skibotten naar het hoofd van Kapitein Nico. Hij staat in het skilokaal.",
+      keeper: "fotos/hoofd-kapitein.png", aantal: 5 },
+
     { id: "slot", type: "slot", titel: "De resultaten" }
   ]
 };
