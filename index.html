@@ -269,7 +269,7 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px so
 .introtxt{animation:fadeup 1s .9s both}
 .introtxt p{margin:0;font-size:clamp(20px,2.4vw,40px);letter-spacing:.12em;color:#eadfca}
 .introtxt p.small{font-size:clamp(16px,1.6vw,28px);margin-top:2vh}
-.introtxt h1{font-size:clamp(70px,11vw,200px);font-style:italic;line-height:1}
+.introtxt h1{font-size:clamp(70px,11vw,200px);font-style:italic;line-height:1.1;padding:0 .18em 0 .14em;overflow:visible}
 @keyframes fadeup{from{opacity:0;transform:translateY(4vh)}to{opacity:1;transform:none}}
 .rinkbox{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .rinksvg{position:absolute;inset:0;width:100%;height:100%}
@@ -309,10 +309,10 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px so
 .brow2.veil{opacity:.15;filter:blur(6px)}
 @keyframes rowin{from{opacity:0;transform:translateX(-6vw)}to{opacity:1;transform:none}}
 .bar2{position:relative;height:1.25em;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
-.bar2 i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:99px;background:var(--pc);box-shadow:inset 0 -.25em 0 rgba(0,0,0,.22);animation:grow 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--i) * .08s);overflow:hidden}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:99px;background:var(--pc);box-shadow:inset 0 -.25em 0 rgba(0,0,0,.22);animation:bargrow 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--i) * .08s);overflow:hidden}
 .bar2 i::before{content:"";position:absolute;left:0;right:0;top:0;height:.42em;background:radial-gradient(circle at .35em 0,#fff .3em,transparent .32em) 0 0/.7em 100% repeat-x,linear-gradient(#fff,#fff) 0 0/100% .16em no-repeat}
 .bar2 i::after{content:"";position:absolute;inset:0;background:radial-gradient(#fff 1.3px,transparent 1.8px) 0 0/16px 14px,radial-gradient(#fff 1px,transparent 1.5px) 8px 7px/16px 14px;opacity:.45;animation:snowdrift 3s linear infinite}
-@keyframes grow{from{width:0}}
+@keyframes bargrow{from{width:0}}
 @keyframes snowdrift{to{background-position:16px 14px,24px 21px}}
 .bar2.groen{--pc:linear-gradient(180deg,#43c46a,#1f7a3a)}.bar2.blauw{--pc:linear-gradient(180deg,#4b8ff0,#1c4fa8)}
 .bar2.rood{--pc:linear-gradient(180deg,#ef5a6f,#a51f36)}.bar2.zwart{--pc:linear-gradient(180deg,#3a3a42,#0c0c10)}
@@ -339,7 +339,7 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px so
 .podium .pod{animation:blkin .9s cubic-bezier(.2,1.2,.3,1) both}.podium .pod.p2{animation-delay:.1s}.podium .pod.p1{animation-delay:.2s}.podium .pod.p3{animation-delay:.3s}
 @keyframes blkin{from{transform:translateY(30vh);opacity:0}}
 /* ---- skilokaal ---- */
-.skibox{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:22px;overflow:hidden}
+.skibox{background:#3a2a1c url("fotos/skilokaal.jpg") center/cover no-repeat;box-shadow:0 0 0 4px #c9a24a inset;position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:22px;overflow:hidden}
 .skibox .rinksvg{position:absolute;inset:0;width:100%;height:100%}
 .skibox .uitbater,.skibox .boot{position:absolute;left:0;top:0;will-change:transform;touch-action:none;-webkit-user-drag:none}
 .skibox .uitbater{border-radius:50%;box-shadow:0 0 0 3px #d9b45a,0 6px 12px rgba(0,0,0,.45);z-index:1}
@@ -353,12 +353,18 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px so
 .skibox .goalmsg{z-index:4}
 .skibox .hits{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:2%;z-index:2}
 .skibox .hits img{width:9%;opacity:.25;filter:grayscale(1)}.skibox .hits img.on{opacity:1;filter:none}
-.skibox.tv{max-height:60vh;width:auto;height:60vh}
-.skibox .uitbater.tvk{width:18%;height:auto;aspect-ratio:1;top:26%;left:41%;animation:baas 2.6s ease-in-out infinite alternate,duik 3.2s ease-in-out infinite}
+.skibox.tv{max-height:60vh;width:auto;height:60vh;background-image:url("fotos/skilokaal-2.jpg")}
+.skibox .uitbater.tvk{width:23%;height:auto;aspect-ratio:1;top:26%;left:41%;animation:baas 2.6s ease-in-out infinite alternate,duik 3.2s ease-in-out infinite}
 @keyframes baas{from{left:14%}to{left:68%}}
 @keyframes duik{0%,70%,100%{top:26%}80%,90%{top:38%}}
-.skibox .boot.tvb{width:16%;left:42%;top:80%;animation:gooi 1.8s ease-in infinite}
+.skibox .boot.tvb{width:17%;left:42%;top:80%;animation:gooi 1.8s ease-in infinite}
 @keyframes gooi{0%{transform:translate(0,0) rotate(0)}70%{transform:translate(-10%,-280%) rotate(-300deg);opacity:1}100%{transform:translate(-12%,-330%) rotate(-360deg);opacity:0}}
+.jumpgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jumpgrid .jg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%}
+.jumpgrid .jg b{font-size:12px;opacity:.7;min-width:5.5em}
+.jumpgrid button{min-width:38px;min-height:34px;padding:0 6px;border-radius:8px;font-weight:800;font-size:14px;background:#fff;border:1px solid rgba(20,16,26,.18)}
+.jumpgrid button.cur{background:var(--goldg);color:#14101a;border-color:transparent}
+.jumpgrid button.done{opacity:.55}
 </style>
 </head>
 <body>

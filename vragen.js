@@ -398,7 +398,7 @@ window.QUIZ = {
     /* ---------- LAATSTE DOE-OPDRACHT ---------- */
     { id: "skibot1", type: "skibot", label: "Doe-opdracht",
       vraag: "Gooi met skibotten naar het hoofd van Kapitein Nico. Hij staat in het skilokaal.",
-      keeper: "fotos/hoofd-kapitein.png", aantal: 5 },
+      keeper: "fotos/kapitein-skilokaal.png", aantal: 5 },
 
     { id: "slot", type: "slot", titel: "De resultaten" }
   ]

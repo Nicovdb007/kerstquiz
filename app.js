@@ -172,17 +172,12 @@ function finalPlan(t) {
   return { rk, top, groups, places, steps: groups.length + 1 + places.length };
 }
 const pisteKleur = pct => pct >= 85 ? "zwart" : pct >= 60 ? "rood" : pct >= 35 ? "blauw" : "groen";
-const BOOT = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30 8h30l4 34 22 18c6 5 6 12 6 18v8H14l4-30z' fill='#d1344f' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><path d='M30 8h30v10H30z' fill='#1b1b1b'/><path d='M28 28h34M27 42h36M46 62h28' stroke='#f3dc9a' stroke-width='5' stroke-linecap='round'/><rect x='10' y='84' width='84' height='10' rx='3' fill='#1b1b1b'/></svg>`);
+const BOOT = "fotos/skibot.png";
 function skiSVG() {
-  const planks = Array.from({ length: 10 }, (_, i) => `<rect x="${i * 30}" y="0" width="30" height="400" fill="${i % 2 ? "#8a5a34" : "#7b4e2c"}"/><path d="M${i * 30} 0V400" stroke="#5b3a20" stroke-width="2"/>`).join("");
-  const skis = ["#d1344f", "#2a6fd6", "#f3dc9a", "#2e9d4a", "#1b1b1f", "#ff9fc7", "#2a6fd6", "#d1344f"].map((c, i) => `<rect x="${18 + i * 34}" y="62" width="12" height="96" rx="6" fill="${c}" stroke="#1b1b1b" stroke-width="2"/><rect x="${32 + i * 34}" y="66" width="12" height="92" rx="6" fill="${c}" stroke="#1b1b1b" stroke-width="2" opacity=".85"/>`).join("");
-  return `<svg viewBox="0 0 300 400" class="rinksvg" preserveAspectRatio="none" aria-hidden="true">${planks}
-  <rect x="0" y="0" width="300" height="400" fill="none" stroke="#c9a24a" stroke-width="6" rx="22"/>
-  <rect x="70" y="14" width="160" height="36" rx="8" fill="#14101a" stroke="#d9b45a" stroke-width="3"/><text x="150" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#f3dc9a" letter-spacing="3">SKILOKAAL</text>
-  <rect x="10" y="150" width="280" height="8" fill="#5b3a20"/>${skis}
-  <rect x="0" y="210" width="300" height="190" fill="url(#tegel)"/>
-  <defs><pattern id="tegel" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#d9d2c4"/><path d="M0 0H30V30" fill="none" stroke="#b5ab99" stroke-width="2"/></pattern></defs></svg>`;
+  return `<svg viewBox="0 0 300 400" class="rinksvg" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="70" y="14" width="160" height="36" rx="8" fill="#14101a" fill-opacity=".85" stroke="#d9b45a" stroke-width="3"/><text x="150" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#f3dc9a" letter-spacing="3">SKILOKAAL</text></svg>`;
 }
+
 function answerText(it) {
   switch (it.type) {
     case "open": return it.antwoord || "(nog in te vullen)";
@@ -562,7 +557,7 @@ const Phone = {
       const box = $("#sbox"), boot = $("#boot"), head = $("#sbh"), msg = $("#gmsg"), N = it.aantal || 5;
       let W, H, br, hr, hits = 0, mv = false, drag = false, px = 0, py = 0, vx = 0, vy = 0, rot = 0, spin = 0, trail = [], hx = 0, hy = 0, done = false, ducked = false;
       const t0 = performance.now(); clearInterval(this._lt); this._lt = setInterval(() => { const c = $("#lclock"); if (!c || done) return clearInterval(this._lt); c.textContent = secs(performance.now() - t0); }, 50);
-      const dims = () => { W = box.clientWidth; H = box.clientHeight; br = W * .09; hr = W * .095; boot.style.width = boot.style.height = 2 * br + "px"; head.style.width = head.style.height = 2 * hr + "px"; };
+      const dims = () => { W = box.clientWidth; H = box.clientHeight; br = W * .1; hr = W * .12; boot.style.width = boot.style.height = 2 * br + "px"; head.style.width = head.style.height = 2 * hr + "px"; };
       const place = () => { boot.style.transform = `translate(${px - br}px,${py - br}px) rotate(${rot}deg)`; };
       const flash = (t, ok) => { msg.textContent = t; msg.className = "goalmsg show" + (ok ? " ok" : ""); setTimeout(() => msg.className = "goalmsg", 650); };
       const reset = () => { px = W / 2; py = H * .86; vx = vy = 0; rot = 0; spin = 0; mv = false; boot.style.display = ""; place(); };
@@ -690,6 +685,14 @@ const Host = {
     document.body.style.background = "#efe8dc";
     app.innerHTML = `<div class="host" id="hp"></div><div class="dock" id="dock"></div><div id="modal"></div>`;
   },
+  jumpGrid(s) {
+    const groups = [{ lab: "Start", items: [] }];
+    FULL.forEach((x, i) => { if (x.type === "titel") groups.push({ lab: x.titel, items: [] }); else if (x.type === "slot") groups.push({ lab: "Einde", items: [] }); groups[groups.length - 1].items.push([x, i]); });
+    const short = x => { if (x.type === "lobby") return "Wacht"; if (x.type === "intro") return "Intro"; if (x.type === "collage") return "✦"; if (x.type === "titel") return "Titel"; if (x.type === "slot") return "Eindstand";
+      const l = x._label || ""; let m = l.match(/Tussendoorvraag (\d+)/i); if (m) return "T" + m[1]; m = l.match(/· vraag (\d+)/i); if (m) return m[1];
+      if (/rode draad/i.test(l)) return "RD"; if (/Opwarmer/i.test(l)) return "Op" + ((l.match(/\d+/) || [""])[0]); if (/Doe/i.test(l)) return "Doe"; if (/Aiguille/i.test(l)) return "AR"; if (/piste/i.test(l)) return "Piste"; return l.replace(/[^A-Za-z0-9]/g, "").slice(0, 4) || "?"; };
+    return `<div class="hcard"><b>Snel naar</b><div class="jumpgrid">${groups.filter(g => g.items.length).map(g => `<div class="jg"><b>${esc(g.lab)}</b>${g.items.map(([x, i]) => `<button data-go="${i}" class="${i === s.idx ? "cur" : ""} ${S.revealed?.[x.id] ? "done" : ""}" title="${esc(x._label || x.titel || x.type)}">${esc(short(x))}</button>`).join("")}</div>`).join("")}</div></div>`;
+  },
   go(idx) { idx = Math.max(0, Math.min(FULL.length - 1, idx)); store.set(`${G}/state`, { idx, phase: "open", board: false, timerEnd: null, reveal: 0 }); },
   setS(o) { store.update(`${G}/state`, o); },
   tick() {
@@ -723,6 +726,7 @@ const Host = {
       <div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(QUIZ.titel)} · quizmaster</b><span class="muted">${store.mode === "test" ? "testmodus" : "live"} · ${ps.length} spelers</span></div>
       ${todo ? `<div class="todo">${todo} vragen hebben nog een foto en/of antwoord nodig.</div>` : ""}
       <select id="jump">${FULL.map((x, i) => `<option value="${i}" ${i === s.idx ? "selected" : ""}>${i}. ${esc(x.type === "lobby" ? "Wachtkamer" : x.type === "titel" ? "— " + x.titel + " —" : x.type === "collage" ? "✦ " + x.titel : x.type === "slot" ? "Eindstand" : x._label)}${x.todo ? " ⚠" : ""}${S.revealed?.[x.id] ? " ✓" : ""}</option>`).join("")}</select></div>
+      ${this.jumpGrid(s)}
       ${qcard}
       <div class="hcard"><b>Stand</b>${tot.map((p, i) => `<div class="hrow" style="justify-content:space-between"><span>${rankOf(tot, i)}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join("") || `<span class="muted">—</span>`}
       <div class="hrow"><button id="reset">Spel resetten</button><a href="#scherm" target="_blank" style="font-weight:800;color:var(--pine)">Tv-scherm openen ↗</a><a href="#spel" target="_blank" style="font-weight:800;color:var(--pine)">Spelerscherm ↗</a></div></div>`;
@@ -748,6 +752,7 @@ const Host = {
     on("rev", () => this.setS({ reveal: (s.reveal || 0) + 1 }));
     on("revb", () => this.setS({ reveal: Math.max(0, (s.reveal || 0) - 1) }));
     $("#jump").onchange = e => this.go(+e.target.value);
+    document.querySelectorAll("#hp [data-go]").forEach(b => b.onclick = () => this.go(+b.dataset.go));
     document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const n = +b.dataset.t; this.setS({ timerEnd: n ? Date.now() + n * 1000 : null, phase: "open" }); });
     const setOv = (pid, v) => store.set(`${G}/override/${it.id}/${pid}`, v);
     document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => setOv(b.dataset.p, pts(it, b.dataset.p) + 1));
