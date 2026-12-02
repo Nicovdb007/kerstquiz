@@ -126,7 +126,7 @@ window.QUIZ = {
       vraag: "Je ziet hier een pet van Belgacom. Vandaag versturen we via Proximus dagelijks berichtjes met onze smartphone. Maar in 1992 werd het allereerste sms-bericht ter wereld verstuurd via het Britse Vodafone-netwerk. Welke tekst stond in dat bericht?",
       foto: "fotos/tussen-proximus.jpg",
       opties: ["Hello World", "Happy New Year", "Merry Christmas", "Can you hear me?"], juist: 2,
-      uitleg: "Het bericht werd op 3 december 1992 verstuurd van een computer naar een mobiele telefoon." },
+      uitleg: "Belgacom is de telecomvoorloper van Proximus. Deze eerste sms ging niet via Belgacom, maar via Vodafone en werd op 3 december 1992 verstuurd van een computer naar een mobiele telefoon." },
 
     /* ---------- RONDE 2 ---------- */
     { id: "r2", type: "titel", achtergrond: "fotos/gala-paleis.jpg", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
@@ -378,9 +378,9 @@ window.QUIZ = {
       vraag: "Welke 2 familieleden zien we op deze 2 klasfoto's? Vul bij elk nummer de naam in.",
       foto: "fotos/t8-klasfotos.jpg",
       vakken: ["Foto 1", "Foto 2"],
-      antwoorden: [["Illya", "Ilya", "Ilia", "Van den Borre"], ["Bharat", "Barat", "Van den Borre"]],
-      bevat: [["ilya", "illya", "van den borre"], ["barat", "bharat", "van den borre"]],
-      uitleg: "Op foto 1 staat Illya, op foto 2 Bharat." },
+      antwoorden: [["Illya", "Ilya", "Ilia", "Van den Borre"], ["Nico", "Van den Borre"]],
+      bevat: [["ilya", "illya", "van den borre"], ["nico", "van den borre"]],
+      uitleg: "Op foto 1 staat Illya, op foto 2 Nico." },
 
     /* ---------- RONDE 9 ---------- */
     { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "The Specials" },
