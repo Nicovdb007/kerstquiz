@@ -61,7 +61,9 @@ function makeStore() {
 const store = makeStore();
 
 /* ================= hulpfuncties quiz ================= */
-const isQ = it => !["titel", "slot", "lobby", "collage", "intro"].includes(it.type);
+const isQ = it => !["titel", "slot", "lobby", "collage", "intro", "info"].includes(it.type);
+// muziekfragmenten van een vraag: één fragment (audio/start/duur) of een lijst [{ src, start, duur, label }]
+const frags = it => !it.audio ? [] : Array.isArray(it.audio) ? it.audio.map(a => typeof a === "string" ? { src: a } : a) : [{ src: it.audio, start: it.start, duur: it.duur }];
 const isGame = t => t === "lift" || t === "hockey" || t === "skibot";
 const FULL = [{ id: "lobby", type: "lobby" }, ...ITEMS];
 // labels: "Ronde 3 · vraag 2"
@@ -121,7 +123,13 @@ function autoPts(it, pid, ans) {
   const v = a.v;
   switch (it.type) {
     case "open": return matches(v, [it.antwoord, ...(it.ook || [])], it.bevat) ? (it.punten || 1) : 0;
-    case "meer": return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc, (it.bevat || [])[i]) ? 1 : 0), 0);
+    case "meer": {
+      if (!it.vrij) return (it.antwoorden || []).reduce((s, acc, i) => s + (matches((v || [])[i], acc, (it.bevat || [])[i]) ? 1 : 0), 0);
+      // vrije volgorde: elk verwacht antwoord telt één keer, in welk vakje het ook staat
+      const used = new Set(); let s = 0;
+      (it.antwoorden || []).forEach((acc, i) => { const k = (v || []).findIndex((x, j) => !used.has(j) && matches(x, acc, (it.bevat || [])[i])); if (k >= 0) { used.add(k); s++; } });
+      return s;
+    }
     case "keuze": return v === it.juist ? (it.punten || 1) : 0;
     case "volgorde": return Array.isArray(v) ? v.reduce((s, x, i) => s + (x === i ? 1 : 0), 0) : 0;
     case "hockey": case "skibot":
@@ -445,10 +453,12 @@ const Screen = {
     if (!want) { if (this._pn) { au.pause(); this._pn = null; clearTimeout(this._at); clearInterval(this._fade); } if (card) card.classList.remove("playing"); return; }
     if (this._pn === want.n) { if (card) card.classList.toggle("playing", !au.paused); return; }
     this._pn = want.n; clearTimeout(this._at); clearInterval(this._fade);
-    const src = encodeURI(it.audio); if (!au.src.endsWith(src)) au.src = src;
-    const go = () => { try { au.currentTime = +it.start || 0; } catch (e) {} au.volume = 1;
+    const fr = frags(it), f = fr[Math.min(fr.length - 1, +want.k || 0)] || fr[0];
+    const lab = $("#mfr"); if (lab) lab.textContent = fr.length > 1 ? `♪ Fragment ${(+want.k || 0) + 1} van ${fr.length} ♪` : "♪ Luister goed… ♪";
+    const src = encodeURI(f.src); if (!au.src.endsWith(src)) au.src = src;
+    const go = () => { try { au.currentTime = +f.start || 0; } catch (e) {} au.volume = 1;
       au.play().then(() => { $("#snd")?.classList.add("hide"); card?.classList.add("playing"); }).catch(() => { $("#snd")?.classList.remove("hide"); });
-      const dur = (+it.duur || 20) * 1000;
+      const dur = (+f.duur || 20) * 1000;
       this._at = setTimeout(() => { let v = 1; this._fade = setInterval(() => { v -= .08; if (v <= 0) { clearInterval(this._fade); au.pause(); $(".muziek")?.classList.remove("playing"); } else au.volume = Math.max(0, v); }, 100); }, Math.max(0, dur - 1300));
     };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
@@ -458,7 +468,7 @@ const Screen = {
     const h = $("#hero"); if (!h) return;
     clearInterval(this._show);
     const soft = isQ(it) || it.type === "slot" || !!s.board;
-    const src = s.board ? (QUIZ.standfoto || "") : it.type === "slot" ? (QUIZ.eindfoto || QUIZ.sfeerfoto || "") : it.type === "lobby" ? (QUIZ.sfeerfoto || "") : it.type === "titel" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
+    const src = s.board ? (QUIZ.standfoto || "") : it.type === "slot" ? (QUIZ.eindfoto || QUIZ.sfeerfoto || "") : it.type === "lobby" ? (QUIZ.sfeerfoto || "") : it.type === "titel" || it.type === "info" ? (it.achtergrond || it.foto || QUIZ.sfeerfoto || "") : soft ? (it._bg || "") : "";
     const hide = () => { if (!h.classList.contains("on")) return; h.style.opacity = getComputedStyle(h).opacity; h.classList.remove("on"); void h.offsetWidth; h.style.opacity = "0"; };
     const show = u => { if (!u) { hide(); return; } const img = new Image(); img.onload = () => { h.style.backgroundImage = `url("${encodeURI(u).replace(/"/g, "")}")`; h.style.opacity = ""; h.classList.toggle("soft", soft); h.classList.add("on"); }; img.onerror = hide; img.src = encodeURI(u); };
     const list = (QUIZ.diashow || []).filter(Boolean);
@@ -497,10 +507,12 @@ const Screen = {
       const fs = (it.fotos || []).slice(0, 4);
       return `<div class="collage"><div class="ctext"><h1>${esc(it.titel || "")}</h1><p>${esc(it.sub || "")}</p></div><div class="cgrid n${fs.length}">${fs.map((f, i) => { const u = esc(encodeURI(f)); return `<figure style="--i:${i}"><div class="fill" style="background-image:url('${u}')"></div><img src="${u}" alt=""></figure>`; }).join("")}</div></div>`;
     }
+    if (it.type === "info") return `<div class="infoslide"><h1>${esc(it.titel || "")}</h1>${it.sub ? `<p class="isub">${esc(it.sub)}</p>` : ""}<ul>${(it.punten || []).map((p, i) => `<li style="--i:${i}"><span class="ic">${esc(p[0])}</span><span>${esc(p[1])}</span></li>`).join("")}</ul></div>`;
     if (it.type === "titel") return `<div class="titleslide"><div class="deco">✦</div><h1>${esc(it.titel)}</h1><p>${esc(it.sub || "")}</p><div class="deco">✦</div></div>`;
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
-    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}</div>` : it.audio ? `<div class="muziek"><div class="vinyl"><i></i></div><div class="eq">${Array.from({ length: 14 }, (_, i) => `<b style="--d:${(.45 + (i * 7 % 5) * .12).toFixed(2)}s;animation-delay:-${(i * .13).toFixed(2)}s"></b>`).join("")}</div><div class="mlab">♪ Luister goed… ♪</div></div>` : "";
+    const eq = `<div class="eq">${Array.from({ length: 14 }, (_, i) => `<b style="--d:${(.45 + (i * 7 % 5) * .12).toFixed(2)}s;animation-delay:-${(i * .13).toFixed(2)}s"></b>`).join("")}</div>`;
+    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}${it.audio ? `<div class="muziek mini">${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : ""}</div>` : it.audio ? `<div class="muziek"><div class="vinyl"><i></i></div>${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : "";
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
@@ -636,6 +648,7 @@ const Phone = {
     if (it.type === "lobby") return `<div class="card"><div class="big gold" style="background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent">✦</div><h2 style="text-align:center">Je bent erbij!</h2><p style="text-align:center;margin:0">Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
     if (it.type === "intro") return `<div class="card" style="text-align:center"><div class="lab">Applaus!</div><img src="${esc(encodeURI(it.foto || ""))}" alt="" style="width:120px;height:120px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 4px #d9b45a;object-fit:cover;object-position:50% 12%;background:none"><h2 style="font-size:28px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "collage") return `<div class="card" style="text-align:center"><div class="lab">Welkom op het gala</div><h2 style="font-size:30px;font-style:italic">${esc(it.titel || "")}</h2><p style="margin:0">Alle ogen op het grote scherm ✦</p></div>`;
+    if (it.type === "info") return `<div class="card"><div class="lab">${esc(it.titel || "")}</div><ul class="pinfo">${(it.punten || []).map(p => `<li><span>${esc(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul></div>`;
     if (it.type === "titel") return `<div class="card" style="text-align:center"><div class="lab">Volgende ronde</div><h2 style="font-size:34px">${esc(it.titel)}</h2><p style="margin:0">${esc(it.sub || "")}</p></div>`;
     if (it.type === "slot") return `<div class="card" style="text-align:center"><h2>${esc(it.titel || "De resultaten")}</h2><p style="margin:0">Alle ogen op het grote scherm…</p></div>`;
     const head = `<div class="lab">${esc(it._label)}</div><div class="pq">${esc(it.vraag)}</div>${it.foto ? (it.effect && s.phase !== "reveal" ? `<div class="status">✦ Kijk naar het grote scherm</div>` : imgTag(it.foto, "")) : ""}`;
@@ -808,7 +821,7 @@ const Host = {
   jumpGrid(s) {
     const groups = [{ lab: "Start", items: [] }];
     FULL.forEach((x, i) => { if (x.type === "titel") groups.push({ lab: x.titel, items: [] }); else if (x.type === "slot") groups.push({ lab: "Einde", items: [] }); groups[groups.length - 1].items.push([x, i]); });
-    const short = x => { if (x.type === "lobby") return "Wacht"; if (x.type === "intro") return "Intro"; if (x.type === "collage") return "✦"; if (x.type === "titel") return "Titel"; if (x.type === "slot") return "Eindstand";
+    const short = x => { if (x.type === "lobby") return "Wacht"; if (x.type === "intro") return "Intro"; if (x.type === "collage") return "✦"; if (x.type === "titel") return "Titel"; if (x.type === "info") return "Info"; if (x.type === "slot") return "Eindstand";
       const l = x._label || ""; let m = l.match(/Tussendoorvraag (\d+)/i); if (m) return "T" + m[1]; m = l.match(/· vraag (\d+)/i); if (m) return m[1];
       if (/rode draad/i.test(l)) return "RD"; if (/Opwarmer/i.test(l)) return "Op" + ((l.match(/\d+/) || [""])[0]); if (/Doe/i.test(l)) return "Doe"; if (/Aiguille/i.test(l)) return "AR"; if (/piste/i.test(l)) return "Piste"; return l.replace(/[^A-Za-z0-9]/g, "").slice(0, 4) || "?"; };
     return `<div class="hcard"><b>Snel naar</b><div class="jumpgrid">${groups.filter(g => g.items.length).map(g => `<div class="jg"><b>${esc(g.lab)}</b>${g.items.map(([x, i]) => `<button data-go="${i}" class="${i === s.idx ? "cur" : ""} ${S.revealed?.[x.id] ? "done" : ""}" title="${esc(x._label || x.titel || x.type)}">${esc(short(x))}</button>`).join("")}</div>`).join("")}</div></div>`;
@@ -830,13 +843,13 @@ const Host = {
       qcard = `<div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(it._label)}</b><span class="muted">${Object.keys(ans).length}/${ps.length} geantwoord · <span id="htmr"></span></span></div>
       <div class="hq">${esc(it.vraag)}</div>${it.todo ? `<div class="todo">Nog in te vullen in vragen.js (foto en/of antwoord). Punten geef je dan manueel met + en −.</div>` : ""}
       <div class="hans">Antwoord: ${esc(answerText(it))}</div>
-      ${it.audio ? `<div class="hrow"><button class="go" id="aplay">▶ Speel fragment</button><button id="astop">⏹ Stop</button><span class="muted">${esc(it.audio.split("/").pop())} · vanaf ${+it.start || 0}s · ${+it.duur || 20}s</span></div>` : ""}
+      ${it.audio ? `<div class="hrow">${frags(it).map((f, k) => `<button class="go" data-ap="${k}" title="${esc(f.src.split("/").pop())} · vanaf ${+f.start || 0}s · ${+f.duur || 20}s">▶ ${frags(it).length > 1 ? "Fragment " + (k + 1) + (f.label ? " · " + esc(f.label) : "") : "Speel fragment"}</button>`).join("")}<button id="astop">⏹ Stop</button></div><div class="muted" style="font-size:13px">${frags(it).map((f, k) => `${frags(it).length > 1 ? (k + 1) + ". " : ""}${esc(f.src.split("/").pop())} · vanaf ${+f.start || 0}s · ${+f.duur || 20}s`).join("<br>")}</div>` : ""}
       <div class="hrow">${[20, 30, 45, 60].map(n => `<button data-t="${n}">⏱ ${n}s</button>`).join("")}<button data-t="0">Timer uit</button></div>
       <div class="ptable">${ps.map(p => { const a = ans[p.id]; const ov = S.override?.[it.id]?.[p.id]; const v = pts(it, p.id); return `<div class="prow"><span class="nm">${esc(p.name)}</span><span class="an ${a ? "" : "none"}">${a ? esc(showAns(it, a.v)) : "geen antwoord"}</span><span class="adj"><button data-m="${p.id}" aria-label="min">−</button><span class="p ${ov != null ? "ov" : ""}" title="${ov != null ? "aangepast" : "automatisch"}">${v}</span><button data-p="${p.id}" aria-label="plus">+</button>${ov != null ? `<button data-x="${p.id}" aria-label="automatisch" title="terug naar automatisch">↺</button>` : ""}</span></div>`; }).join("") || `<div class="muted">Nog geen spelers.</div>`}</div>
       <div class="muted" style="font-size:14px">Punten tellen pas mee als je het antwoord toont. Rood = door jou aangepast.</div></div>`;
     } else if (it.type === "lobby") {
       qcard = `<div class="hcard"><b>Wachtkamer</b><div>Zet <b>#scherm</b> op de tv. Spelers scannen de QR-code.</div><div class="chips">${ps.map(p => `<span class="chip ok" style="color:#fff">${esc(p.name)} <button data-k="${p.id}" style="min-height:28px;padding:0 8px;margin-left:6px;border-radius:99px">×</button></span>`).join("") || `<span class="muted">Nog niemand.</span>`}</div></div>`;
-    } else if (it.type === "titel" || it.type === "collage") {
+    } else if (it.type === "titel" || it.type === "collage" || it.type === "info") {
       qcard = `<div class="hcard"><b>${it.type === "collage" ? "Openingscollage: " : ""}${esc(it.titel)}</b><div>${esc(it.sub || "")}</div></div>`;
     } else if (it.type === "slot") {
       const P = finalPlan(tot), r = s.reveal || 0, G = P.groups.length, n = P.steps;
@@ -846,7 +859,7 @@ const Host = {
     $("#hp").innerHTML = `
       <div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(QUIZ.titel)} · quizmaster</b><span class="muted">${store.mode === "test" ? "testmodus" : "live"} · ${ps.length} spelers</span></div>
       ${todo ? `<div class="todo">${todo} vragen hebben nog een foto en/of antwoord nodig.</div>` : ""}
-      <select id="jump">${FULL.map((x, i) => `<option value="${i}" ${i === s.idx ? "selected" : ""}>${i}. ${esc(x.type === "lobby" ? "Wachtkamer" : x.type === "titel" ? "— " + x.titel + " —" : x.type === "collage" ? "✦ " + x.titel : x.type === "slot" ? "Eindstand" : x._label)}${x.todo ? " ⚠" : ""}${S.revealed?.[x.id] ? " ✓" : ""}</option>`).join("")}</select></div>
+      <select id="jump">${FULL.map((x, i) => `<option value="${i}" ${i === s.idx ? "selected" : ""}>${i}. ${esc(x.type === "lobby" ? "Wachtkamer" : x.type === "titel" ? "— " + x.titel + " —" : x.type === "info" ? "ⓘ " + x.titel : x.type === "collage" ? "✦ " + x.titel : x.type === "slot" ? "Eindstand" : x._label)}${x.todo ? " ⚠" : ""}${S.revealed?.[x.id] ? " ✓" : ""}</option>`).join("")}</select></div>
       ${this.jumpGrid(s)}
       ${qcard}
       <div class="hcard"><b>Stand</b>${tot.map((p, i) => `<div class="hrow" style="justify-content:space-between"><span>${rankOf(tot, i)}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join("") || `<span class="muted">—</span>`}
@@ -867,7 +880,7 @@ const Host = {
     on("prev", () => this.go(s.idx - 1));
     on("next", () => this.go(s.idx + 1));
     on("close", () => this.setS({ phase: "closed", timerEnd: null }));
-    on("aplay", () => this.setS({ play: { id: it.id, n: Date.now(), on: true } }));
+    document.querySelectorAll("#hp [data-ap]").forEach(b => b.onclick = () => this.setS({ play: { id: it.id, n: Date.now(), on: true, k: +b.dataset.ap } }));
     on("astop", () => this.setS({ play: { id: it.id, n: Date.now(), on: false } }));
     on("open", () => this.setS({ phase: "open" }));
     on("show", () => { this.setS({ phase: "reveal", timerEnd: null }); store.set(`${G}/revealed/${it.id}`, true); });

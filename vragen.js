@@ -65,6 +65,19 @@ window.QUIZ = {
     { id: "c3", type: "collage", titel: "Les Arcs, toen en nu", sub: "Een weerzien met oude bekenden",
       fotos: ["fotos/la-2012-ski-1.jpg", "fotos/la-2012-ski-2.jpg", "fotos/la-2025-lesarcs.jpg", "fotos/la-2025-terras.jpg"] },
 
+    /* ---------- OVERZICHT EN AFSPRAKEN ---------- */
+    { id: "info1", type: "info", titel: "Zo verloopt de quiz", sub: "Kerstquiz 2026 · Les Arcs", achtergrond: "fotos/kerst-dorp.jpg",
+      punten: [["10", "10 rondes met telkens 5 vragen, met een muziekronde als afsluiter"],
+               ["?", "Tussendoorvragen tussen de rondes, vaak met foto's van onszelf"],
+               ["🎿", "Doe-opdrachten: hoofden stapelen in de zetellift, ijshockey en skibotten gooien. De snelsten krijgen 3, 2 en 1 punt"],
+               ["★", "Tussendoor een tussenstand, op het einde het podium. Wie wordt de Master?"]] },
+    { id: "info2", type: "info", titel: "Afspraken", sub: "Even goed luisteren", achtergrond: "fotos/kerst-raam.jpg",
+      punten: [["⚖", "Bij discussie over het juiste antwoord: Quizassistent Claude heeft altijd het laatste woord"],
+               ["📱", "Iedereen voert zijn eigen antwoorden in op zijn gsm"],
+               ["🙈", "Niet spieken"],
+               ["🚫", "Geen opzoekwerk op internet"],
+               ["♥", "Deelnemen is belangrijker dan winnen"]] },
+
     /* ---------- OPWARMER (voorbeeld fotoeffect) ---------- */
     { id: "t0", type: "open", label: "Opwarmer",
       vraag: "Van welk merk zijn de skibotten op de foto?",
@@ -109,11 +122,11 @@ window.QUIZ = {
       uitleg: "Rudolph, Cupid, Comet, Dancer en Donder trekken de slee van de Kerstman. De rest van de bende: Dasher, Prancer, Vixen en Blitzen." },
 
     /* ---------- TUSSENDOORVRAAG 2 ---------- */
-    { id: "t2", type: "open", label: "Tussendoorvraag 2",
-      vraag: "Je ziet hier een pet van Belgacom. Wie is de huidige CEO van de Proximus Groep?",
+    { id: "t2", type: "keuze", label: "Tussendoorvraag 2",
+      vraag: "Je ziet hier een pet van Belgacom. Vandaag versturen we via Proximus dagelijks berichtjes met onze smartphone. Maar in 1992 werd het allereerste sms-bericht ter wereld verstuurd via het Britse Vodafone-netwerk. Welke tekst stond in dat bericht?",
       foto: "fotos/tussen-proximus.jpg",
-      antwoord: "Stijn Bijnens", bevat: ["bijnens"],
-      uitleg: "De CEO van de Proximus Groep is Stijn Bijnens. Hij trad op 1 september 2025 aan als opvolger van Guillaume Boutin." },
+      opties: ["Hello World", "Happy New Year", "Merry Christmas", "Can you hear me?"], juist: 2,
+      uitleg: "Het bericht werd op 3 december 1992 verstuurd van een computer naar een mobiele telefoon." },
 
     /* ---------- RONDE 2 ---------- */
     { id: "r2", type: "titel", achtergrond: "fotos/gala-paleis.jpg", titel: "Ronde 2", sub: "5 vragen en 1 rode draad" },
@@ -397,6 +410,42 @@ window.QUIZ = {
       uitleg: "Goldman merkte dat zijn klanten stopten met winkelen zodra hun mandje te zwaar werd. Hij zette wieltjes en twee boodschappenmandjes op een opvouwbare stoel. Klanten waren eerst niet enthousiast, dus huurde hij mensen in die met karretjes door zijn winkel liepen om anderen te overtuigen. Uiteindelijk werd het een wereldwijd succes." },
 
     /* ---------- EINDSTAND ---------- */
+    /* ---------- RONDE 10: MUZIEKRONDE ---------- */
+    // Zet de mp3's in de map "muziek". start = vanaf welke seconde, duur = hoeveel seconden.
+    { id: "r10", type: "titel", achtergrond: "fotos/kerst-boom.jpg", titel: "Ronde 10", sub: "De muziekronde" },
+    { id: "r10q1", type: "meer",
+      vraag: "Welke 5 artiesten zie je op de foto's? Wat is de titel van het liedje dat je hoort? 1 punt per goed antwoord, dus 10 punten.",
+      audio: [{ src: "muziek/r10-1.mp3", start: 0, duur: 20, label: "foto 1" }, { src: "muziek/r10-2.mp3", start: 0, duur: 20, label: "foto 2" },
+              { src: "muziek/r10-3.mp3", start: 0, duur: 20, label: "foto 3" }, { src: "muziek/r10-4.mp3", start: 0, duur: 20, label: "foto 4" },
+              { src: "muziek/r10-5.mp3", start: 0, duur: 20, label: "foto 5" }],
+      vakken: ["Artiest 1", "Titel 1", "Artiest 2", "Titel 2", "Artiest 3", "Titel 3", "Artiest 4", "Titel 4", "Artiest 5", "Titel 5"],
+      antwoorden: [["Bruno Mars"], ["I Just Might"], ["Teddy Swims"], ["Mr Know It All", "Mister Know It All"], ["Taylor Swift"], ["The Fate of Ophelia", "Fate of Ophelia", "Ophelia"],
+                   ["The Kid Laroi", "Kid Laroi"], ["Stay"], ["Meat Loaf", "Meatloaf"], ["Paradise by the Dashboard Light", "Paradise by the dashboard"]],
+      bevat: [["mars"], ["just might"], ["swims"], ["know it all"], ["swift"], ["ophelia"], ["laroi"], ["stay"], ["meat loaf", "meatloaf"], ["paradise", "dashboard"]] },
+    { id: "r10q2", type: "open",
+      vraag: "Wat is de titel van dit nummer waarvan je nu de intro hoort?",
+      audio: "muziek/r10-6.mp3", start: 0, duur: 15,
+      antwoord: "Stayin' Alive", ook: ["Staying Alive"], bevat: ["stayin alive", "staying alive"],
+      uitleg: "Stayin' Alive van de Bee Gees (1977), uit de film Saturday Night Fever." },
+    { id: "r10q3", type: "meer",
+      vraag: "Uit welk nummer komt deze legendarische intro? Geef ook de bandnaam. 1 punt per goed antwoord.",
+      audio: "muziek/r10-7.mp3", start: 0, duur: 20,
+      vakken: ["Nummer", "Band"],
+      antwoorden: [["Thunderstruck"], ["AC/DC", "ACDC", "AC DC"]],
+      bevat: [["thunder"], ["acdc"]] },
+    { id: "r10q4", type: "meer",
+      vraag: "In welk jaar werd dit nummer uitgebracht? Geef ook de titel en de uitvoerders. 1 punt per goed antwoord.",
+      audio: "muziek/r10-8.mp3", start: 0, duur: 20,
+      vakken: ["Jaar", "Titel", "Uitvoerders"],
+      antwoorden: [["1973"], ["Angie"], ["The Rolling Stones", "Rolling Stones", "Stones"]],
+      bevat: [[], ["angie"], ["rolling", "stones"]] },
+    { id: "r10q5", type: "meer", vrij: true,
+      vraag: "Welke 3 groepen horen we hier? 1 punt per goed antwoord, de volgorde maakt niet uit.",
+      audio: [{ src: "muziek/r10-9.mp3", start: 0, duur: 15, label: "groep 1" }, { src: "muziek/r10-10.mp3", start: 0, duur: 15, label: "groep 2" }, { src: "muziek/r10-11.mp3", start: 0, duur: 15, label: "groep 3" }],
+      vakken: ["Groep 1", "Groep 2", "Groep 3"],
+      antwoorden: [["De Dikdakkers", "Dikdakkers"], ["Queen"], ["Coldplay"]],
+      bevat: [["dikdakker"], ["queen"], ["coldplay"]] },
+
     /* ---------- LAATSTE DOE-OPDRACHT ---------- */
     { id: "skibot1", type: "skibot", label: "Doe-opdracht",
       vraag: "Gooi met skibotten naar het hoofd van Kapitein Nico. Hij staat in het skilokaal.",
