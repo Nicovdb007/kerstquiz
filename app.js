@@ -512,7 +512,8 @@ const Screen = {
     if (it.type === "slot") return this.final(s);
     const long = (it.vraag || "").length > 110;
     const eq = `<div class="eq">${Array.from({ length: 14 }, (_, i) => `<b style="--d:${(.45 + (i * 7 % 5) * .12).toFixed(2)}s;animation-delay:-${(i * .13).toFixed(2)}s"></b>`).join("")}</div>`;
-    const img = it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}${it.audio ? `<div class="muziek mini">${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : ""}</div>` : it.audio ? `<div class="muziek"><div class="vinyl"><i></i></div>${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : "";
+    // uitlegfoto: verschijnt pas bij het tonen van het antwoord (in de plaats van de vraagfoto of het muziekkaartje)
+    const img = s.phase === "reveal" && it.uitlegfoto ? `<div>${imgTag(it.uitlegfoto, "qimg")}</div>` : it.foto ? `<div>${it.effect && s.phase !== "reveal" ? fxTag(it) : imgTag(it.foto, "qimg")}${it.audio ? `<div class="muziek mini">${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : ""}</div>` : it.audio ? `<div class="muziek"><div class="vinyl"><i></i></div>${eq}<div class="mlab" id="mfr">♪ Luister goed… ♪</div></div>` : "";
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
