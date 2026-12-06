@@ -458,7 +458,9 @@ const Screen = {
     const src = encodeURI(f.src); if (!au.src.endsWith(src)) au.src = src;
     const go = () => { try { au.currentTime = +f.start || 0; } catch (e) {} au.volume = 1;
       au.play().then(() => { $("#snd")?.classList.add("hide"); card?.classList.add("playing"); }).catch(() => { $("#snd")?.classList.remove("hide"); });
-      const dur = (+f.duur || 20) * 1000;
+      // zonder "duur" speelt het nummer gewoon door tot de quizmaster op Stop drukt
+      if (!(+f.duur > 0)) return;
+      const dur = +f.duur * 1000;
       this._at = setTimeout(() => { let v = 1; this._fade = setInterval(() => { v -= .08; if (v <= 0) { clearInterval(this._fade); au.pause(); $(".muziek")?.classList.remove("playing"); } else au.volume = Math.max(0, v); }, 100); }, Math.max(0, dur - 1300));
     };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
@@ -844,7 +846,7 @@ const Host = {
       qcard = `<div class="hcard"><div class="hrow" style="justify-content:space-between"><b>${esc(it._label)}</b><span class="muted">${Object.keys(ans).length}/${ps.length} geantwoord · <span id="htmr"></span></span></div>
       <div class="hq">${esc(it.vraag)}</div>${it.todo ? `<div class="todo">Nog in te vullen in vragen.js (foto en/of antwoord). Punten geef je dan manueel met + en −.</div>` : ""}
       <div class="hans">Antwoord: ${esc(answerText(it))}</div>
-      ${it.audio ? `<div class="hrow">${frags(it).map((f, k) => `<button class="go" data-ap="${k}" title="${esc(f.src.split("/").pop())} · vanaf ${+f.start || 0}s · ${+f.duur || 20}s">▶ ${frags(it).length > 1 ? "Fragment " + (k + 1) + (f.label ? " · " + esc(f.label) : "") : "Speel fragment"}</button>`).join("")}<button id="astop">⏹ Stop</button></div><div class="muted" style="font-size:13px">${frags(it).map((f, k) => `${frags(it).length > 1 ? (k + 1) + ". " : ""}${esc(f.src.split("/").pop())} · vanaf ${+f.start || 0}s · ${+f.duur || 20}s`).join("<br>")}</div>` : ""}
+      ${it.audio ? `<div class="hrow">${frags(it).map((f, k) => `<button class="go" data-ap="${k}" title="${esc(f.src.split("/").pop())}">▶ ${frags(it).length > 1 ? "Fragment " + (k + 1) + (f.label ? " · " + esc(f.label) : "") : "Speel fragment"}</button>`).join("")}<button id="astop">⏹ Stop</button></div><div class="muted" style="font-size:13px">${frags(it).map((f, k) => `${frags(it).length > 1 ? (k + 1) + ". " : ""}${esc(f.src.split("/").pop())} · vanaf ${+f.start || 0}s · ${+f.duur > 0 ? f.duur + "s" : "tot je op Stop drukt"}`).join("<br>")}</div>` : ""}
       <div class="hrow">${[20, 30, 45, 60].map(n => `<button data-t="${n}">⏱ ${n}s</button>`).join("")}<button data-t="0">Timer uit</button></div>
       <div class="ptable">${ps.map(p => { const a = ans[p.id]; const ov = S.override?.[it.id]?.[p.id]; const v = pts(it, p.id); return `<div class="prow"><span class="nm">${esc(p.name)}</span><span class="an ${a ? "" : "none"}">${a ? esc(showAns(it, a.v)) : "geen antwoord"}</span><span class="adj"><button data-m="${p.id}" aria-label="min">−</button><span class="p ${ov != null ? "ov" : ""}" title="${ov != null ? "aangepast" : "automatisch"}">${v}</span><button data-p="${p.id}" aria-label="plus">+</button>${ov != null ? `<button data-x="${p.id}" aria-label="automatisch" title="terug naar automatisch">↺</button>` : ""}</span></div>`; }).join("") || `<div class="muted">Nog geen spelers.</div>`}</div>
       <div class="muted" style="font-size:14px">Punten tellen pas mee als je het antwoord toont. Rood = door jou aangepast.</div></div>`;
