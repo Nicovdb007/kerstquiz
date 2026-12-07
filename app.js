@@ -186,12 +186,20 @@ function skiSVG() {
   <rect x="70" y="14" width="160" height="36" rx="8" fill="#14101a" fill-opacity=".85" stroke="#d9b45a" stroke-width="3"/><text x="150" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#f3dc9a" letter-spacing="3">SKILOKAAL</text></svg>`;
 }
 
+// "meer"-antwoorden netjes onder elkaar per nummer (vakken met hetzelfde nummer komen op één regel)
+function answerRows(it) {
+  const rows = [], byN = {};
+  (it.antwoorden || []).forEach((a, i) => { const lab = String(it.vakken[i] || ""), m = lab.match(/(\d+)\s*$/), v = a[0] || "?";
+    if (m) { const n = m[1]; if (byN[n]) byN[n].v.push(v); else { byN[n] = { n: n + ".", v: [v] }; rows.push(byN[n]); } }
+    else rows.push({ n: lab + ":", v: [v] }); });
+  return `<ol class="alist${rows.length > 5 ? " two" : ""}">${rows.map(r => `<li><span class="an">${esc(r.n)}</span><span>${esc(r.v.join(" – "))}</span></li>`).join("")}</ol>`;
+}
 function answerText(it) {
   switch (it.type) {
     case "open": return it.antwoord || "(nog in te vullen)";
     case "meer": return (it.antwoorden || []).map((a, i) => `${it.vakken[i]}. ${a[0] || "?"}`).join("  ·  ");
     case "keuze": return it.opties[it.juist];
-    case "getal": return `${it.antwoord.toLocaleString("nl-BE")} ${it.eenheid || ""}`.trim();
+    case "getal": return `${it.jaar ? it.antwoord : it.antwoord.toLocaleString("nl-BE")} ${it.eenheid || ""}`.trim();
     case "volgorde": return it.items.map((x, i) => `${i + 1}. ${x}`).join("  ·  ");
     case "lift": case "hockey": case "skibot": return "Zo snel mogelijk!";
   }
@@ -403,12 +411,13 @@ function decor() {
 const Screen = {
   key: "",
   init() { decor();
-    if (FULL.some(x => x.audio)) { const n = document.createElement("button"); n.id = "snd"; n.textContent = "🔊 Klik hier eenmaal om het geluid aan te zetten"; document.body.append(n);
-      const un = () => { if (!this._au) this._au = new Audio(); const a = this._au; a.muted = true; a.play().catch(() => {}).finally(() => { a.pause(); a.muted = false; }); n.classList.add("hide"); this._pn = null; this.update(); };
+    if (FULL.some(x => x.audio)) { const n = document.createElement("button"); n.id = "snd"; n.className = "hide"; n.textContent = "🔊 Geluid aan"; document.body.append(n); this._fa = FULL.findIndex(x => x.audio); if (this._fa > 0 && FULL[this._fa - 1].type === "titel") this._fa--;
+      const un = () => { if (!this._au) this._au = new Audio(); const a = this._au; a.muted = true; a.play().catch(() => {}).finally(() => { a.pause(); a.muted = false; }); this._unl = true; n.classList.add("hide"); this._pn = null; this.update(); };
       n.onclick = un; document.addEventListener("click", un, { once: true }); }
     app.innerHTML = `<div class="screen"><div class="top"><div class="brand">${esc(QUIZ.titel)}<small>${esc(QUIZ.ondertitel)}</small></div><div class="badge hide" id="badge"></div></div><div class="stage" id="stage"></div><div class="foot" id="foot"></div></div>`; },
   update() {
     const s = st(), it = cur();
+    { const sb = $("#snd"); if (sb && !this._unl) sb.classList.toggle("hide", !(this._fa >= 0 && FULL.indexOf(it) >= this._fa)); }
     const ans = (S.answers || {})[it.id] || {};
     const key = [s.idx, s.phase, s.board, s.reveal, it.type === "slot" || s.board || s.phase === "reveal" ? JSON.stringify(totals().map(t => t.score)) : "", it.type === "lobby" ? players().length : "", s.phase === "reveal" ? JSON.stringify(S.override?.[it.id] || {}) + JSON.stringify(ans) : ""].join("|");
     const badge = $("#badge");
@@ -519,7 +528,7 @@ const Screen = {
     let body = "";
     if (it.type === "keuze") {
       const counts = [0, 0, 0, 0]; Object.values(ans).forEach(a => { if (a.v != null) counts[a.v]++; });
-      body = `<div class="opts">${it.opties.map((o, i) => `<div class="opt ${s.phase === "reveal" ? (i === it.juist ? "right" : "wrong") : ""}"><span class="pk pk${i}">${"ABCDE"[i]}</span><span>${esc(o)}</span>${s.phase === "reveal" ? `<span class="cnt">${counts[i]}</span>` : ""}</div>`).join("")}</div>`;
+      body = `<div class="opts${s.phase === "reveal" && it.uitlegfoto ? " one" : ""}">${it.opties.map((o, i) => `<div class="opt ${s.phase === "reveal" ? (i === it.juist ? "right" : "wrong") : ""}"><span class="pk pk${i}">${"ABCDE"[i]}</span><span>${esc(o)}</span>${s.phase === "reveal" ? `<span class="cnt">${counts[i]}</span>` : ""}</div>`).join("")}</div>`;
     }
     if (it.type === "lift") {
       const hs = it.hoofden || [];
@@ -556,7 +565,7 @@ const Screen = {
       }
       reveal = it.type === "volgorde"
         ? `<div class="answer"><div class="lbl">Juiste volgorde</div><ul class="olist" style="color:var(--ink)">${it.items.map((x, i) => `<li style="background:#efe7d8"><b style="color:var(--red)">${i + 1}</b>${esc(x)}</li>`).join("")}</ul>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}</div>`
-        : `<div class="answer"><div class="lbl">Antwoord</div><div class="val">${esc(answerText(it))}</div>${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
+        : `<div class="answer"><div class="lbl">Antwoord</div>${it.type === "meer" ? answerRows(it) : `<div class="val">${esc(answerText(it))}</div>`}${it.uitleg ? `<div class="ex">${esc(it.uitleg)}</div>` : ""}${extra}</div>`;
       if (isGame(it.type)) reveal = "";
       if (it.type === "keuze") reveal = it.uitleg ? `<div class="answer"><div class="ex">${esc(it.uitleg)}</div></div>` : "";
       reveal += `<div class="chips">${chips}</div>`;

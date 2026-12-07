@@ -68,11 +68,10 @@ window.QUIZ = {
     /* ---------- OVERZICHT EN AFSPRAKEN ---------- */
     { id: "info1", type: "info", titel: "Zo verloopt de quiz", sub: "Kerstquiz 2026 · Les Arcs", achtergrond: "fotos/kerst-dorp.jpg",
       punten: [["10", "10 rondes met telkens 5 vragen, met een muziekronde als afsluiter"],
-               ["?", "Tussendoorvragen tussen de rondes, vaak met foto's van onszelf"],
-               ["🎿", "Doe-opdrachten: hoofden stapelen in de zetellift, ijshockey en skibotten gooien. De snelsten krijgen 3, 2 en 1 punt"],
-               ["★", "Tussendoor een tussenstand, op het einde het podium. Wie wordt de Master?"]] },
+               ["?", "Tussendoorvragen tussen de rondes"],
+               ["★", "Wie wordt de Master van deze Kerstquiz?"]] },
     { id: "info2", type: "info", titel: "Afspraken", sub: "Even goed luisteren", achtergrond: "fotos/kerst-raam.jpg",
-      punten: [["⚖", "Bij discussie over het juiste antwoord: Quizassistent Claude heeft altijd het laatste woord"],
+      punten: [["⚖", "Assistent Claude heeft altijd gelijk"],
                ["📱", "Iedereen voert zijn eigen antwoorden in op zijn gsm"],
                ["🙈", "Niet spieken"],
                ["🚫", "Geen opzoekwerk op internet"],
@@ -279,7 +278,7 @@ window.QUIZ = {
       antwoord: 425 },
     { id: "r6q3", type: "getal", eenheid: "",
       vraag: "In welk jaar opende Arc 1600, het eerste dorp van Les Arcs?",
-      antwoord: 1968, uitleg: "Met Kerstmis 1968." },
+      jaar: true, antwoord: 1968, uitleg: "Met Kerstmis 1968." },
     { id: "r6q4", type: "getal", eenheid: "meter",
       vraag: "Hoe lang is de Vanoise Express, de dubbeldekkerkabelbaan tussen Les Arcs en La Plagne?",
       antwoord: 1824, uitleg: "De Vanoise Express was tot 2016 de kabelbaan met de grootste cabines ter wereld. In de bodem van beide cabines zit een glazen paneel, waardoor je rechtstreeks de 380 meter diepe vallei in kijkt. De overtocht duurt ongeveer 4 minuten, aan 45 km/u." },
@@ -289,7 +288,7 @@ window.QUIZ = {
     { id: "r6q6", type: "getal", eenheid: "",
       vraag: "In welk jaar werd deze foto in de stoeltjeslift van Les Arcs genomen?",
       foto: "fotos/la-2012-stoeltjeslift.jpg",
-      antwoord: 2012, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
+      jaar: true, antwoord: 2012, uitleg: "De kinderen waren toen nog een stuk kleiner…" },
 
     /* ---------- PISTEPLAN ---------- */
     { id: "piste", type: "keuze", label: "Het pisteplan",
@@ -380,7 +379,7 @@ window.QUIZ = {
       vakken: ["Foto 1", "Foto 2"],
       antwoorden: [["Illya", "Ilya", "Ilia", "Van den Borre"], ["Nico", "Van den Borre"]],
       bevat: [["ilya", "illya", "van den borre"], ["nico", "van den borre"]],
-      uitleg: "Op foto 1 staat Illya, op foto 2 Nico." },
+      uitleg: "Op foto 1 staat Illya, op foto 2 Nico. Deze foto's zijn genomen in het Sint-Gabriëlinstituut, waar Nico en Illya naar school gingen en van juffrouw Lea De Pril les kregen." },
 
     /* ---------- RONDE 9 ---------- */
     { id: "r9", type: "titel", achtergrond: "fotos/gala-parijs.jpg", titel: "Ronde 9", sub: "The Specials" },
@@ -405,7 +404,7 @@ window.QUIZ = {
       antwoord: "Picture", ook: ["Picture Organic Clothing"], bevat: ["picture"] },
     { id: "r9q5", type: "keuze",
       vraag: "In 1937 introduceerde de Amerikaanse supermarktuitbater Sylvan Goldman het winkelkarretje. Voor zijn uitvinding liet hij zich inspireren door een alledaags voorwerp. Welk voorwerp was dat?",
-      foto: "fotos/r9-winkelkar.jpg",
+      uitlegfoto: "fotos/r9-winkelkar.jpg",
       opties: ["Strijkplank", "Opvouwbare stoel", "De trommel van een wasmachine", "Kinderfietsje"], juist: 1,
       uitleg: "Goldman merkte dat zijn klanten stopten met winkelen zodra hun mandje te zwaar werd. Hij zette wieltjes en twee boodschappenmandjes op een opvouwbare stoel. Klanten waren eerst niet enthousiast, dus huurde hij mensen in die met karretjes door zijn winkel liepen om anderen te overtuigen. Uiteindelijk werd het een wereldwijd succes." },
 
